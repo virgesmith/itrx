@@ -5,7 +5,6 @@ from collections.abc import Callable, Generator, Iterable, Iterator
 from typing import Any, TypeVar, cast, overload
 
 T = TypeVar("T")
-_CollectT = TypeVar("_CollectT")  # General item type for collected containers
 
 Predicate = Callable[[T], bool]
 
@@ -128,7 +127,7 @@ class Itr[T](Iterator[T]):
             >>> Itr([1, 2]).chain([3], (4, 5)).collect()
             (1, 2, 3, 4, 5)
         """
-        return cast("Itr[T | U]", Itr(itertools.chain(self._it, *others)))
+        return Itr(itertools.chain(self._it, *others))
 
     @overload
     def collect(self, container: type[tuple[T, ...]] = tuple) -> tuple[T, ...]: ...
@@ -139,11 +138,11 @@ class Itr[T](Iterator[T]):
     @overload
     def collect[K, V](self, container: type[dict[K, V]]) -> dict[K, V]: ...
 
-    def collect(self, container: Callable[[Iterable[T]], _CollectT] = tuple) -> _CollectT:
+    def collect(self, container: Callable[[Iterable[T]], Any] = tuple) -> Any:
         """Collect all remaining items from the iterator into a container (tuple by default).
 
         Returns:
-            _CollectT: The remaining items collected into the given container type.
+            The remaining items collected into the given container type.
 
         """
         return container(self._it)
@@ -406,8 +405,7 @@ class Itr[T](Iterator[T]):
             >>> Itr([1, 1, 2, 3, 3, 1]).chunk_by(lambda x: x).map(lambda kv: kv[0]).collect()
             (1, 2, 3, 1)
         """
-        key_fn = cast("Callable[[T], Any]", grouper)
-        groups = ((k, tuple(v)) for k, v in itertools.groupby(self._it, key=key_fn))
+        groups = ((k, tuple(v)) for k, v in itertools.groupby(self._it, key=grouper))
         return Itr(groups)
 
     def groupby[U](self, grouper: Callable[[T], U], *, sort: bool = True) -> "Itr[tuple[U, tuple[T,...]]]":
@@ -440,8 +438,8 @@ class Itr[T](Iterator[T]):
             ((2, ('bb', 'dd')), (1, ('a',)), (3, ('ccc',)))
         """
         if sort:
-            key_fn = cast("Callable[[T], Any]", grouper)
-            groups = ((k, tuple(v)) for k, v in itertools.groupby(sorted(self._it, key=key_fn), key=key_fn))
+            ordered = sorted(self._it, key=grouper)  # ty: ignore[no-matching-overload]
+            groups = ((k, tuple(v)) for k, v in itertools.groupby(ordered, key=grouper))
         else:
             groups_by_key: dict[U, list[T]] = {}
             for item in self._it:
@@ -550,10 +548,9 @@ class Itr[T](Iterator[T]):
             >>> Itr(["ccc", "bb", "a"]).is_sorted(len, reverse=True)
             True
         """
-        # T is unbounded so is not known to be orderable, as in sorted_by/groupby
-        keyed = cast("Iterable[Any]", self._it if key is None else (key(item) for item in self._it))
+        keyed = self._it if key is None else (key(item) for item in self._it)
         pairs = itertools.pairwise(keyed)
-        return all(b <= a for a, b in pairs) if reverse else all(a <= b for a, b in pairs)
+        return all(b <= a for a, b in pairs) if reverse else all(a <= b for a, b in pairs)  # ty: ignore[unsupported-operator]
 
     def last(self) -> T:
         """Return the last item from the iterator. Do not use on an open-ended Iterable
@@ -618,7 +615,7 @@ class Itr[T](Iterator[T]):
         Raises:
             ValueError: If the iterator is empty.
         """
-        return max(self._it, key=key)
+        return max(self._it, key=key)  # ty: ignore[no-matching-overload]
 
     def min(self, key: Callable[[T], Any] | None = None) -> T:
         """
@@ -633,7 +630,7 @@ class Itr[T](Iterator[T]):
         Raises:
             ValueError: If the iterator is empty.
         """
-        return min(self._it, key=key)
+        return min(self._it, key=key)  # ty: ignore[no-matching-overload]
 
     def min_max(self, key: Callable[[T], Any] | None = None) -> tuple[T, T]:
         """Return the minimum and maximum elements in a single pass, optionally using a key function.
@@ -661,8 +658,7 @@ class Itr[T](Iterator[T]):
             lo = hi = next(self._it)
         except StopIteration:
             raise ValueError("min_max() of an empty iterator") from None
-        # T is unbounded so is not known to be orderable, as in sorted_by/groupby
-        key_fn = cast("Callable[[T], Any]", key if key is not None else lambda x: x)
+        key_fn: Callable[[T], Any] = key if key is not None else lambda x: x
         lo_key = hi_key = key_fn(lo)
         for item in self._it:
             k = key_fn(item)
@@ -862,7 +858,7 @@ class Itr[T](Iterator[T]):
             >>> Itr([2, 3]).prod(10)
             60
         """
-        return cast("T", math.prod(cast("Iterable[Any]", self._it), start=cast("Any", start)))
+        return math.prod(self._it, start=start)  # ty: ignore[no-matching-overload]
 
     def product[U](self, other: Iterable[U]) -> "Itr[tuple[T, U]]":
         """
@@ -1015,8 +1011,7 @@ class Itr[T](Iterator[T]):
             >>> Itr([3, 1, 2]).sorted_by(reverse=True).collect()
             (3, 2, 1)
         """
-        # T is unbounded so is not known to be orderable, as in groupby
-        return Itr(sorted(cast("Iterable[Any]", self._it), key=key, reverse=reverse))
+        return Itr(sorted(self._it, key=key, reverse=reverse))  # ty: ignore[no-matching-overload]
 
     def starmap[U](self, func: Callable[..., U]) -> "Itr[U]":
         """
@@ -1065,7 +1060,7 @@ class Itr[T](Iterator[T]):
             >>> Itr([[1], [2, 3]]).sum([])
             [1, 2, 3]
         """
-        return cast("T", sum(cast("Iterable[Any]", self._it), cast("Any", start)))
+        return sum(self._it, start)  # ty: ignore[no-matching-overload]
 
     def take(self, n: int) -> "Itr[T]":
         """Return an iterator over the next n items from the iterator.

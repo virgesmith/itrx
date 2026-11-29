@@ -1,8 +1,13 @@
-## Unreleased
+## 0.5.1
 
 ### Breaking changes
 
 - Python 3.12 is no longer supported. Supported versions are now 3.13, 3.14 and 3.15.
+
+### Maintenance
+
+- Dev tooling updated (ty 0.0.113, ruff 0.17.6, uv 0.13.10 pre-commit hooks) and dependencies re-locked.
+- Type-checker workarounds revisited for the stricter ty: casts that only silenced orderability/arithmetic checks on the unbounded `T` are replaced by targeted `ty: ignore` comments, and unnecessary ones removed. No runtime or public typing changes.
 
 ## 0.5.0
 
