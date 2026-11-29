@@ -1,4 +1,4 @@
-# `Itr` v0.5.0 class documentation
+# `Itr` v0.5.1 class documentation
 A generic iterator adaptor class inspired by Rust's Iterator trait, providing a composable API for
 functional-style iteration and transformation over Python iterables.
 ## Public methods
@@ -138,7 +138,7 @@ Example:
 Collect all remaining items from the iterator into a container (tuple by default).
 
 Returns:
-    _CollectT: The remaining items collected into the given container type.
+    The remaining items collected into the given container type.
 
 
 
