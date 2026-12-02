@@ -483,6 +483,25 @@ Example:
     True
 
 
+### `join`
+
+Concatenate the (string) items into a single string, separated by `separator`.
+
+NB Consumes the iterator.
+
+Args:
+    separator (str, optional): Inserted between consecutive items. Defaults to "".
+
+Returns:
+    str: The joined string.
+
+Example:
+    >>> Itr("abc").rev().join()
+    'cba'
+    >>> Itr(["x", "y", "z"]).join(", ")
+    'x, y, z'
+
+
 ### `last`
 
 Return the last item from the iterator. Do not use on an open-ended Iterable
@@ -539,12 +558,21 @@ Return the maximum element from the iterator, optionally using a key function.
 
 Args:
     key (Callable[[T], Any] | None, optional): A function to extract a comparison key from each element. Defaults to None.
+    default (T | None, optional): The value to return if the iterator is empty. Defaults to None (raise).
 
 Returns:
-    T: The maximum element in the iterator.
+    T: The maximum element in the iterator, or `default` if it is empty.
 
 Raises:
-    ValueError: If the iterator is empty.
+    ValueError: If the iterator is empty and no default is given.
+
+Example:
+    >>> Itr([3, 1, 4, 1, 5]).max()
+    5
+    >>> Itr(["bb", "a", "ccc"]).max(len)
+    'ccc'
+    >>> Itr[int]([]).max(default=0)
+    0
 
 
 ### `min`
@@ -554,12 +582,21 @@ Return the minimum element from the iterator, optionally using a key function.
 
 Args:
     key (Callable[[T], Any] | None, optional): A function to extract a comparison key from each element. Defaults to None.
+    default (T | None, optional): The value to return if the iterator is empty. Defaults to None (raise).
 
 Returns:
-    T: The minimum element in the iterator.
+    T: The minimum element in the iterator, or `default` if it is empty.
 
 Raises:
-    ValueError: If the iterator is empty.
+    ValueError: If the iterator is empty and no default is given.
+
+Example:
+    >>> Itr([3, 1, 4, 1, 5]).min()
+    1
+    >>> Itr(["bb", "a", "ccc"]).min(len)
+    'a'
+    >>> Itr[int]([]).min(default=0)
+    0
 
 
 ### `min_max`
@@ -572,18 +609,22 @@ NB Consumes the iterator.
 Args:
     key (Callable[[T], Any] | None, optional): A function to extract a comparison key from each element.
         Defaults to comparing the elements themselves.
+    default (tuple[T, T] | None, optional): The value to return if the iterator is empty. Defaults to None
+        (raise).
 
 Returns:
-    tuple[T, T]: The (minimum, maximum) elements.
+    tuple[T, T]: The (minimum, maximum) elements, or `default` if the iterator is empty.
 
 Raises:
-    ValueError: If the iterator is empty.
+    ValueError: If the iterator is empty and no default is given.
 
 Example:
     >>> Itr([3, 1, 4, 1, 5]).min_max()
     (1, 5)
     >>> Itr(["bb", "a", "ccc", "dd"]).min_max(len)
     ('a', 'ccc')
+    >>> Itr[int]([]).min_max(default=(0, 0))
+    (0, 0)
 
 
 ### `next`

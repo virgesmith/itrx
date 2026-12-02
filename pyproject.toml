@@ -1,6 +1,6 @@
 [project]
 name = "itrx"
-version = "0.5.1"
+version = "0.5.2"
 description = "A chainable iterator adapter"
 readme = "README.md"
 authors = [
