@@ -16,6 +16,24 @@ def test_all_false() -> None:
     assert not it.all(lambda x: x % 2 == 0)
 
 
+def test_all_equal() -> None:
+    assert Itr([3, 3, 3]).all_equal()
+    assert not Itr([3, 3, 4]).all_equal()
+    assert Itr([7]).all_equal()
+    assert Itr[int]([]).all_equal()
+
+
+def test_all_equal_unhashable() -> None:
+    assert Itr([[1], [1]]).all_equal()
+    assert not Itr([{"a": 1}, {"a": 2}]).all_equal()
+
+
+def test_all_equal_short_circuit() -> None:
+    it = Itr(itertools.chain([1, 1, 2, 1], itertools.count()))
+    assert not it.all_equal()
+    assert it.next() == 1
+
+
 def test_any_true() -> None:
     it = Itr([1, 2, 3])
     assert it.any(lambda x: x == 2)
@@ -134,6 +152,23 @@ def test_min_max_key() -> None:
 
     assert Itr(d).max(key=d.get) == "c"
     assert Itr(d).min(key=d.get) == "d"
+
+
+def test_min_max_default() -> None:
+    empty: list[int] = []
+    assert Itr(empty).min(default=-1) == -1
+    assert Itr(empty).max(default=-1) == -1
+    assert Itr(empty).max(key=abs, default=0) == 0
+    assert Itr([3, -7, 2]).max(key=abs, default=0) == -7
+    assert Itr([3, -7, 2]).min(default=0) == -7
+
+    assert Itr(empty).min_max(default=(0, 1)) == (0, 1)
+    assert Itr([3, -7, 2]).min_max(default=(0, 0)) == (-7, 3)
+
+    # an explicit None is a default like any other, as for the builtins
+    assert Itr(empty).max(default=None) is None
+    assert Itr(empty).min(default=None) is None
+    assert Itr(empty).min_max(default=None) is None
 
 
 def test_value_counts_basic() -> None:

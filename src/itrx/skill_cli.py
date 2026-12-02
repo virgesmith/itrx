@@ -1,3 +1,5 @@
+"""`itrx-skill`: install or remove the bundled agent skill as a symlink into a project."""
+
 import argparse
 import os
 from pathlib import Path

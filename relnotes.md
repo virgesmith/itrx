@@ -1,3 +1,20 @@
+## 0.5.2
+
+### New features
+
+- `pick(index)`: lazily extract one element from each item, by position (tuples, lists, strings) or key (dicts), like `map(operator.itemgetter(index))`. E.g. `value_counts().pick(0)` gives the values by frequency. Unlike `unzip`, it does not tee the iterator. Typed precisely for pairs (`pick(0)` on `Itr[tuple[K, V]]` is `Itr[K]`), lists, strings and dicts.
+- `join(separator="")`: concatenate an `Itr[str]` into a single string (consumes the iterator).
+- `max`, `min` and `min_max` take a keyword-only `default`, returned instead of raising `ValueError` when the iterator is empty (as the builtins' `default` does, so `default=None` returns `None`).
+- `starfilter(predicate)`: lazily keep the items for which `predicate(*item)` is truthy, the filtering counterpart of `starmap`. Items are yielded unchanged.
+- `all_equal()`: check whether all items are equal (like Rust itertools' `all_equal`), short-circuiting at the first mismatch. Items are compared by equality, so they need not be hashable, and an empty iterator returns True. Replaces the `len(collect(set)) == 1` idiom, which never terminates on an infinite iterator.
+- `Itr.iterate(init, func)`: static constructor for the infinite sequence `init, func(init), func(func(init)), ...` (like Haskell's and more-itertools' `iterate`).
+- `Itr.successors(init, func)`: as `iterate`, but stops when `func` returns `None` (Rust's `iter::successors`). Empty if `init` is `None`.
+
+### Documentation
+
+- Every public method now has a doctest example, and docstrings follow the Google convention, enforced by ruff's `D` rules.
+- `doc/apidoc.md` shows each method's signature (every overload, where there are several) and renders properly on GitHub: examples are code blocks, other sections are plain text.
+
 ## 0.5.1
 
 ### Breaking changes

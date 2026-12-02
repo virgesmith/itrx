@@ -175,3 +175,9 @@ def test_terminal_errors_do_not_truncate_enclosing_chain() -> None:
     with pytest.raises(ValueError):
         Itr(groups).map(lambda g: Itr(g).peek()).collect()
     assert Itr(groups).map(lambda g: Itr(g).position(lambda x: x > 1)).collect() == (1, None, 0)
+
+
+def test_join() -> None:
+    assert Itr("abc").join() == "abc"
+    assert Itr(["a", "b", "c"]).join("-") == "a-b-c"
+    assert Itr[str]([]).join(", ") == ""

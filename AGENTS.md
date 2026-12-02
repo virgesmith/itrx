@@ -50,7 +50,7 @@ When reviewing a PR or diff, check:
 4. **Coverage** — every branch must be exercised. No `# pragma: no cover` without a very good reason.
 5. **Doctests** — run them mentally; verify the output is correct and the example is illuminating.
 6. **Types** — return types and generics should be precise. Avoid `Any` unless unavoidable.
-7. **Ruff rules** — no rule in the `select` list should be suppressed without justification. The active rules are: `ARG, B, C, D103, E, F, I, N, PERF, PTH, RET, RUF, SIM, UP, W` (E501 is ignored).
+7. **Ruff rules** — no rule in the `select` list should be suppressed without justification. The active rules are: `ARG, B, C, D, E, F, I, N, PERF, PTH, RET, RUF, SIM, UP, W` (E501 is ignored; `D` uses the Google docstring convention and is not applied to tests or notebooks).
 8. **README / apidoc** — if a public method is added or its signature changes, update [README.md](README.md) and regenerate [doc/apidoc.md](doc/apidoc.md) with `uv run python src/scripts/introspect.py`.
 
 ## QA Rules

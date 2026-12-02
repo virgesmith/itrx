@@ -182,6 +182,30 @@ def test_starmap_raises_on_wrong_arity() -> None:
         it.starmap(lambda x, y: x + y).collect()
 
 
+def test_starfilter_basic() -> None:
+    it = Itr([(1, 2), (4, 3), (5, 6), (7, 7)]).starfilter(lambda x, y: x < y)
+    assert it.collect() == ((1, 2), (5, 6))
+
+
+def test_starfilter_empty() -> None:
+    assert Itr([]).starfilter(lambda *_: True).collect() == ()
+
+
+def test_starfilter_variable_arity() -> None:
+    it = Itr([(1,), (1, 2, 3), "ab"]).starfilter(lambda *args: len(args) > 1)
+    assert it.collect() == ((1, 2, 3), "ab")
+
+
+def test_starfilter_is_lazy() -> None:
+    it = Itr(itertools.count()).map(lambda i: (i, i % 3)).starfilter(lambda _, r: r == 0)
+    assert it.take(3).collect() == ((0, 0), (3, 0), (6, 0))
+
+
+def test_starfilter_raises_on_wrong_arity() -> None:
+    with pytest.raises(TypeError):
+        Itr([(1, 2, 3)]).starfilter(lambda x, y: x < y).collect()
+
+
 def test_groupby() -> None:
     it = Itr(range(20)).groupby(lambda n: n % 5)
     for i in range(5):
