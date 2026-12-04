@@ -7,6 +7,10 @@ functional-style iteration and transformation over Python iterables.
 
 ### `__init__`
 
+```python
+__init__(self, it: Iterable[T]) -> None
+```
+
 Initialize the Itr with an iterable.
 
 **Args:**\
@@ -14,13 +18,25 @@ it (Iterable[T]): The iterable to wrap.
 
 ### `__iter__`
 
+```python
+__iter__(self) -> Iterator[T]
+```
+
 Implement the iter method of the Iterator protocol
 
 ### `__next__`
 
+```python
+__next__(self) -> T
+```
+
 Implement the next method of the Iterator protocol
 
 ### `accumulate`
+
+```python
+accumulate(self, func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Itr[T]
+```
 
 Return an iterator over the accumulated results of applying the function (or sum by default) to the items. Does
 not collapse the iterator like `reduce` or `fold`
@@ -44,6 +60,10 @@ Itr[T]: An iterator of accumulated results.
 
 ### `all`
 
+```python
+all(self, predicate: Predicate[T] = bool) -> bool
+```
+
 Return True if all elements in the iterator satisfy the predicate (by default, if all are truthy).
 
 Short-circuits at the first failure. An empty iterator returns True.
@@ -64,6 +84,10 @@ True
 ```
 
 ### `any`
+
+```python
+any(self, predicate: Predicate[T] = bool) -> bool
+```
 
 Return True if any element in the iterator satisfies the predicate (by default, if any is truthy).
 
@@ -86,6 +110,10 @@ True
 
 ### `batched`
 
+```python
+batched(self, n: int) -> Itr[tuple[T, ...]]
+```
+
 Groups the elements of the iterator into batches of size `n`.
 
 **Args:**\
@@ -106,6 +134,10 @@ ValueError: If `n` is less than 1.
 
 ### `chain`
 
+```python
+chain(self, *others: Iterable[U]) -> Itr[T | U]
+```
+
 Chain this iterator with one or more other iterables, yielding all items from self followed by all items from
 each of the others in turn.
 
@@ -123,6 +155,10 @@ Itr[T | U]: A new iterator yielding items from all the iterables.
 ```
 
 ### `chunk_by`
+
+```python
+chunk_by(self, grouper: Callable[[T], U]) -> Itr[tuple[U, tuple[T, ...]]]
+```
 
 Group *consecutive* elements that share the same key, lazily. Unlike `groupby`, the input is not sorted, so
 only adjacent runs are grouped (mirroring `itertools.groupby` and Rust's `chunk_by`). This preserves order and
@@ -144,12 +180,23 @@ consecutive elements sharing that key.
 
 ### `collect`
 
+```python
+collect(self, container: type[tuple[T, ...]] = tuple) -> tuple[T, ...]
+collect(self, container: type[list[T]]) -> list[T]
+collect(self, container: type[set[T]]) -> set[T]
+collect(self, container: type[dict[K, V]]) -> dict[K, V]
+```
+
 Collect all remaining items from the iterator into a container (tuple by default).
 
 **Returns:**\
 The remaining items collected into the given container type.
 
 ### `compress`
+
+```python
+compress(self, selectors: Iterable[object]) -> Itr[T]
+```
 
 Yield only the items whose corresponding selector is truthy (like `itertools.compress`).
 
@@ -170,6 +217,10 @@ Itr[T]: An iterator over the selected items.
 
 ### `consume`
 
+```python
+consume(self) -> None
+```
+
 Exhaust the iterator. Useful when only the side effects are required (see inspect)
 
 Do not use on an open-ended iterator
@@ -179,6 +230,10 @@ None
 
 ### `copy`
 
+```python
+copy(self) -> Itr[T]
+```
+
 Splits the iterator at its *current state* into two independent iterators.
 
 **Returns:**\
@@ -186,12 +241,20 @@ Itr[T]: A new Itr instance wrapping one copy of the original iterator.
 
 ### `count`
 
+```python
+count(self) -> int
+```
+
 Count the number of remaining items in the iterator. NB Consumes the iterator.
 
 **Returns:**\
 int: The number of remaining items.
 
 ### `cycle`
+
+```python
+cycle(self) -> Itr[T]
+```
 
 Returns a new iterator that cycles indefinitely over the elements of the current iterator.
 
@@ -209,6 +272,10 @@ Itr[T]: An iterator that repeats the elements of the original iterator endlessly
 
 ### `dedup`
 
+```python
+dedup(self) -> Itr[T]
+```
+
 Lazily remove *consecutive* duplicate items, keeping the first of each run (like Rust's `dedup`).
 
 Only adjacent duplicates are removed, so the result may still contain repeated values if they are not
@@ -225,6 +292,10 @@ Itr[T]: An iterator over the items with consecutive duplicates removed.
 ```
 
 ### `dedup_with_count`
+
+```python
+dedup_with_count(self) -> Itr[tuple[T, int]]
+```
 
 Lazily collapse each *consecutive* run of equal items into a (item, count) pair (run-length encoding).
 
@@ -245,6 +316,10 @@ Itr[tuple[T, int]]: An iterator of (item, run length) pairs.
 
 ### `enumerate`
 
+```python
+enumerate(self, *, start: int = 0) -> Itr[tuple[int, T]]
+```
+
 Yield pairs of (index, item) for each item in the iterator, where index starts at 0 or the value provided
 
 **Args:**\
@@ -261,6 +336,10 @@ Itr[tuple[int, T]]: An iterator of (index, item) pairs.
 ```
 
 ### `eq`
+
+```python
+eq(self, other: Iterable[Any]) -> bool
+```
 
 Compare the remaining items with another iterable, element by element (like Rust's `Iterator::eq`).
 
@@ -286,6 +365,10 @@ False
 
 ### `filter`
 
+```python
+filter(self, predicate: Predicate[T]) -> Itr[T]
+```
+
 Yield only items that satisfy the predicate.
 
 **Args:**\
@@ -295,6 +378,10 @@ predicate (Callable[[T], bool]): A function to test each element.
 Itr[T]: An iterator of filtered items.
 
 ### `filter_map`
+
+```python
+filter_map(self, mapper: Callable[[T], U | None]) -> Itr[U]
+```
 
 Map each item, keeping only the results that are not None (like Rust's `Iterator::filter_map`).
 
@@ -316,6 +403,10 @@ Itr[U]: An iterator over the non-None results.
 
 ### `find`
 
+```python
+find(self, predicate: Predicate[T]) -> T | None
+```
+
 Return the first item in the iterator that satisfies the predicate, or None if not found.
 
 **Args:**\
@@ -325,6 +416,10 @@ predicate (Callable[[T], bool]): A function to test each element.
 T | None: The first matching item, or None.
 
 ### `find_map`
+
+```python
+find_map(self, mapper: Callable[[T], U | None]) -> U | None
+```
 
 Return the first result of the mapper that is not None, or None if there is none (like Rust's
 `Iterator::find_map`).
@@ -347,6 +442,10 @@ U | None: The first non-None result, or None.
 
 ### `flat_map`
 
+```python
+flat_map(self, mapper: Callable[[T], Iterable[U]]) -> Itr[U]
+```
+
 Map each item to an iterable, then flatten one level.
 
 **Args:**\
@@ -357,12 +456,20 @@ Itr[U]: An iterator over the mapped and flattened items.
 
 ### `flatten`
 
+```python
+flatten(self) -> Itr[U]
+```
+
 Flatten one level of nesting in the iterator. Each item must itself be iterable.
 
 **Returns:**\
 Itr[U]: An iterator over the flattened items.
 
 ### `fold`
+
+```python
+fold(self, init: U, func: Callable[[U, T], U]) -> U
+```
 
 Reduce the iterator to a single value using a function and an initial value.
 
@@ -375,12 +482,20 @@ U: The final reduced value.
 
 ### `for_each`
 
+```python
+for_each(self, func: Callable[[T], None]) -> None
+```
+
 Apply a function to each item in the iterator.
 
 **Args:**\
 func (Callable[[T], None]): The function to apply.
 
 ### `groupby`
+
+```python
+groupby(self, grouper: Callable[[T], U], *, sort: bool = True) -> Itr[tuple[U, tuple[T,...]]]
+```
 
 Sort and then group an iterable by the supplied key function. Note the following differences from itertools:
 - The iterable is pre-sorted because itertools.groupby only works correctly on sorted sequences
@@ -414,6 +529,10 @@ Itr[tuple[U, tuple[T,...]]]: An iterator over the keys and tuples of values
 
 ### `inspect`
 
+```python
+inspect(self, func: Callable[[T], None]) -> Itr[T]
+```
+
 Applies a function to each item in the iterator for side effects, yielding the original items unchanged.
 Useful for debugging
 
@@ -434,6 +553,10 @@ Itr[T]: An iterator yielding the original items after applying the function.
 ```
 
 ### `interleave`
+
+```python
+interleave(self, *others: Iterable[U]) -> Itr[T | U]
+```
 
 Interleaves elements from this iterator with elements from one or more other iterables, taking one from each
 in turn (round-robin). Exhausted inputs are skipped, so the remaining elements of the longer ones are yielded
@@ -458,6 +581,10 @@ Itr[T | U]: A new iterator yielding elements from self and the others in turn.
 
 ### `intersperse`
 
+```python
+intersperse(self, item: U) -> Itr[T | U]
+```
+
 Yield items from the iterator, inserting the given item between each pair of items.
 
 **Args:**\
@@ -467,6 +594,10 @@ item (U): The item to intersperse.
 Itr[T | U]: An iterator with the item interspersed.
 
 ### `is_sorted`
+
+```python
+is_sorted(self, key: Callable[[T], Any] | None = None, *, reverse: bool = False) -> bool
+```
 
 Check whether the remaining items are in sorted order (like Rust's `Iterator::is_sorted`).
 
@@ -492,6 +623,10 @@ True
 
 ### `join`
 
+```python
+join(self: Itr[str], separator: str = '') -> str
+```
+
 Concatenate the (string) items into a single string, separated by `separator`.
 
 NB Consumes the iterator.
@@ -513,6 +648,10 @@ str: The joined string.
 
 ### `last`
 
+```python
+last(self) -> T
+```
+
 Return the last item from the iterator. Do not use on an open-ended Iterable
 
 **Returns:**\
@@ -522,6 +661,10 @@ T: The last item.
 ValueError: If the iterator is empty.
 
 ### `map`
+
+```python
+map(self, mapper: Callable[[T], U]) -> Itr[U]
+```
 
 Map each item in the iterator using the given function.
 
@@ -533,6 +676,10 @@ Itr[U]: An iterator of mapped items.
 
 ### `map_dict`
 
+```python
+map_dict(self, mapper: dict[T, U]) -> Itr[U]
+```
+
 Map each item in the iterator using the given dictionary (supports defaultdict).
 
 **Args:**\
@@ -542,6 +689,10 @@ mapper (dict[T, U]): The lookup to apply.
 Itr[U]: An iterator of mapped items.
 
 ### `map_while`
+
+```python
+map_while(self, predicate: Predicate[T], mapper: Callable[[T], U]) -> Itr[U]
+```
 
 Map each item in the iterator using the given function, while the predicate remains True.
 
@@ -553,6 +704,10 @@ mapper (Callable[[T], U]): The function to apply.
 Itr[U]: An iterator of mapped items.
 
 ### `max`
+
+```python
+max(self, key: Callable[[T], Any] | None = None, *, default: T | None = None) -> T
+```
 
 Return the maximum element from the iterator, optionally using a key function.
 
@@ -579,6 +734,10 @@ ValueError: If the iterator is empty and no default is given.
 
 ### `min`
 
+```python
+min(self, key: Callable[[T], Any] | None = None, *, default: T | None = None) -> T
+```
+
 Return the minimum element from the iterator, optionally using a key function.
 
 **Args:**\
@@ -603,6 +762,10 @@ ValueError: If the iterator is empty and no default is given.
 ```
 
 ### `min_max`
+
+```python
+min_max(self, key: Callable[[T], Any] | None = None, *, default: tuple[T, T] | None = None) -> tuple[T, T]
+```
 
 Return the minimum and maximum elements in a single pass, optionally using a key function.
 
@@ -634,12 +797,20 @@ ValueError: If the iterator is empty and no default is given.
 
 ### `next`
 
+```python
+next(self) -> T
+```
+
 Return the next item from the iterator, if available. Otherwise raises StopIteration
 
 **Returns:**\
 T: The next item.
 
 ### `next_chunk`
+
+```python
+next_chunk(self, n: int) -> tuple[T, ...]
+```
 
 Return a tuple of the next n items from the iterator.
 
@@ -650,6 +821,10 @@ n (int): The number of items to yield.
 tuple[T, ...]: The next n items (or fewer if the iterator is exhausted).
 
 ### `next_if`
+
+```python
+next_if(self, predicate: Predicate[T]) -> T | None
+```
 
 Consume and return the next item only if it satisfies the predicate (like Rust's `Peekable::next_if`).
 
@@ -678,6 +853,10 @@ True
 
 ### `nth`
 
+```python
+nth(self, n: int) -> T
+```
+
 Return the n-th item (0-based) from the iterator, consuming the preceding items.
 
 This matches Rust's ``Iterator::nth`` and Python's 0-based indexing conventions: ``nth(0)`` returns the first
@@ -702,6 +881,10 @@ IndexError: if the iterator has fewer than n + 1 items (as when indexing a seque
 
 ### `pairwise`
 
+```python
+pairwise(self) -> Itr[tuple[T, T]]
+```
+
 Returns an iterator that yields consecutive pairs of elements from the iterable.
 
 Each item produced is a tuple containing two consecutive elements from the original iterable.
@@ -711,6 +894,10 @@ For example, given [1, 2, 3, 4], the `Itr` returned from this method yields (1, 
 Itr[tuple[T, T]]: An iterator over consecutive pairs from the original iterable.
 
 ### `partition`
+
+```python
+partition(self, predicate: Predicate[T]) -> tuple[Itr[T], Itr[T]]
+```
 
 Splits the elements of the iterator into two separate iterators based on a predicate.
 
@@ -735,6 +922,10 @@ for one iterator are buffered while the other is being consumed, so memory can g
 ```
 
 ### `peek`
+
+```python
+peek(self) -> T
+```
 
 Returns the next element in the sequence without advancing the iterator.
 
@@ -762,6 +953,16 @@ even for repeated peeks: `itertools.tee` re-tees an already-teed iterator withou
 
 ### `pick`
 
+```python
+pick(self: Itr[tuple[U, V]], index: Literal[0, -2], /) -> Itr[U]
+pick(self: Itr[tuple[U, V]], index: Literal[1, -1], /) -> Itr[V]
+pick(self: Itr[tuple[U, ...]], index: int, /) -> Itr[U]
+pick(self: Itr[list[U]], index: int, /) -> Itr[U]
+pick(self: Itr[str], index: int, /) -> Itr[str]
+pick(self: Itr[dict[K, V]], index: K, /) -> Itr[V]
+pick(self, index: Any, /) -> Itr[Any]
+```
+
 Extracts the element at `index` from each item, which may be a sequence (e.g. a tuple) or a mapping.
 Equivalent to `map(operator.itemgetter(index))`. Unlike `unzip`, this does not tee the iterator.
 
@@ -787,6 +988,10 @@ IndexError | KeyError: (when iterated) if an item has no such index or key.
 
 ### `position`
 
+```python
+position(self, predicate: Predicate[T]) -> int | None
+```
+
 Returns the index of the first element in the iterable that satisfies the given predicate, or None if there
 is no such element (like Rust's `Iterator::position`). The index counts from the iterator's current position.
 
@@ -806,6 +1011,10 @@ True
 ```
 
 ### `prod`
+
+```python
+prod(self, start: T | int = 1) -> T
+```
 
 Return the product of `start` and all items in the iterator (so `start` if empty). NB Consumes the iterator.
 
@@ -828,6 +1037,10 @@ T: The product of all items.
 
 ### `product`
 
+```python
+product(self, other: Iterable[U]) -> Itr[tuple[T, U]]
+```
+
 Creates a new iterator over the cartesian product of self and the other iterator
 
 **Args:**\
@@ -837,6 +1050,10 @@ other (Iterable[U]): Another iterable.
 Itr[tuple[T, U]]: Iterator of 2-tuples with elements from each input iterator.
 
 ### `reduce`
+
+```python
+reduce(self, func: Callable[[T, T], T]) -> T
+```
 
 Reduce the iterator to a single value using a function, taking the first item as the initial value.
 
@@ -859,6 +1076,10 @@ instead).
 
 ### `repeat`
 
+```python
+repeat(self, n: int) -> Itr[T]
+```
+
 Returns a new iterator that repeats the elements of the current iterator `n` times.
 
 **Args:**\
@@ -872,6 +1093,10 @@ This implementation creates `n` independent iterators using `itertools.tee`, whi
 
 ### `rev`
 
+```python
+rev(self) -> Itr[T]
+```
+
 Return a reversed iterator over the remaining items (materializes the sequence).
 
 **Returns:**\
@@ -879,10 +1104,18 @@ Itr[T]: A reversed iterator.
 
 ### `rolling`
 
+```python
+rolling(self, n: int) -> Itr[tuple[T, ...]]
+```
+
 Rolling window (generalisation of pairwise)
 Rather than copying the iterator multiple times, collect n, yield the sequence and incrementally drop/add
 
 ### `scan`
+
+```python
+scan(self, init: S, func: Callable[[S, T], tuple[S, U] | None]) -> Itr[U]
+```
 
 Lazily map items through a running state, optionally stopping early (like Rust's `Iterator::scan`).
 
@@ -909,6 +1142,10 @@ Itr[U]: An iterator over the outputs.
 
 ### `skip`
 
+```python
+skip(self, n: int) -> Itr[T]
+```
+
 Skip the next n items in the iterator.
 
 **Args:**\
@@ -919,6 +1156,10 @@ Itr[T]: An iterator over the remaining items.
 
 ### `skip_while`
 
+```python
+skip_while(self, predicate: Predicate[T]) -> Itr[T]
+```
+
 Skip items in the iterator as long as the predicate is true.
 
 **Args:**\
@@ -928,6 +1169,10 @@ predicate (Callable[[T], bool]): A function to test each element.
 Itr[T]: An iterator over the remaining items once the predicate first fails.
 
 ### `sorted_by`
+
+```python
+sorted_by(self, key: Callable[[T], Any] | None = None, *, reverse: bool = False) -> Itr[T]
+```
 
 Return an iterator over the items sorted by the given key function, or by the items themselves if no key is
 given.
@@ -954,6 +1199,10 @@ Itr[T]: An iterator over the sorted items.
 
 ### `starfilter`
 
+```python
+starfilter(self, predicate: Callable[..., bool]) -> Itr[T]
+```
+
 Yield only the items that satisfy the predicate, unpacking each item as the predicate's arguments (the
 filtering counterpart of `starmap`). The items themselves are yielded unchanged.
 
@@ -973,6 +1222,10 @@ Itr[T]: An iterator of the items for which `predicate(*item)` is truthy.
 
 ### `starmap`
 
+```python
+starmap(self, func: Callable[..., U]) -> Itr[U]
+```
+
 Applies a function to the elements of the iterator, unpacking the elements as arguments.
 
 **Args:**\
@@ -991,6 +1244,10 @@ Itr[U]: A new iterator with the results of applying the function to each unpacke
 
 ### `step_by`
 
+```python
+step_by(self, n: int) -> Itr[T]
+```
+
 Yield every n-th item from the iterator.
 
 **Args:**\
@@ -1000,6 +1257,10 @@ n (int): The step size.
 Itr[T]: An iterator yielding every n-th item.
 
 ### `sum`
+
+```python
+sum(self, start: T | int = 0) -> T
+```
 
 Return the sum of `start` and all items in the iterator (so `start` if empty). NB Consumes the iterator.
 
@@ -1023,6 +1284,10 @@ T: The sum of all items.
 
 ### `take`
 
+```python
+take(self, n: int) -> Itr[T]
+```
+
 Return an iterator over the next n items from the iterator.
 
 **Args:**\
@@ -1032,6 +1297,10 @@ n (int): The number of items to take.
 Itr[T]: An iterator over the next n items.
 
 ### `take_last`
+
+```python
+take_last(self, n: int) -> Itr[T]
+```
 
 Return an iterator over the last n items (or all of them, if there are fewer than n).
 
@@ -1056,6 +1325,10 @@ ValueError: if n < 0
 
 ### `take_while`
 
+```python
+take_while(self, predicate: Predicate[T]) -> Itr[T]
+```
+
 Yield items from the iterator as long as the given predicate is true.
 
 **Args:**\
@@ -1065,6 +1338,10 @@ predicate (Callable[[T], bool]): A function that takes an item and returns True 
 Itr[T]: A new Itr yielding items while the predicate is true.
 
 ### `tee`
+
+```python
+tee(self, n: int = 2) -> tuple[Itr[T], ...]
+```
 
 Create multiple independent Itr wrappers that iterate over the same underlying iterator. NB Consuming any of the
 returned iterators will consume the original iterator
@@ -1106,6 +1383,10 @@ resulting iterators are consumed relative to each other.
 
 ### `unique`
 
+```python
+unique(self, key: Callable[[T], Any] | None = None) -> Itr[T]
+```
+
 Lazily drop items that have been seen before, keeping the first occurrence of each and preserving order.
 
 Unlike `dedup`, duplicates need not be adjacent; unlike `collect(set)`, order is preserved and it works on an
@@ -1129,6 +1410,10 @@ Itr[T]: An iterator over the first occurrence of each distinct item (or key).
 
 ### `unzip`
 
+```python
+unzip(self: Itr[tuple[U, V]]) -> tuple[Itr[U], Itr[V]]
+```
+
 Splits the iterator of pairs into two separate iterators, each containing the elements from one position of
 the pairs.
 
@@ -1141,6 +1426,10 @@ This implementation does not materialize the entire iterator at once. It uses it
 and then maps over each to extract the respective elements.
 
 ### `value_counts`
+
+```python
+value_counts(self) -> Itr[tuple[T, int]]
+```
 
 Returns an iterator over the number of times distinct items appear in the original iterator, most common
 first (like pandas' `value_counts`). Ties are ordered by first appearance. Items must be hashable, and the
@@ -1161,6 +1450,10 @@ Itr[tuple[T, int]]: An iterator of (value, count) pairs in descending count orde
 
 ### `zip`
 
+```python
+zip(self, other: Iterable[U], *, strict: bool = False) -> Itr[tuple[T, U]]
+```
+
 Yield pairs of items from this iterator and another iterable, stopping at the end of the shorter one.
 
 **Args:**\
@@ -1179,6 +1472,10 @@ Itr[tuple[T, U]]: An iterator of paired items.
 ```
 
 ### `zip_longest`
+
+```python
+zip_longest(self, other: Iterable[U], *, fillvalue: V | None = None) -> Itr[tuple[T | V | None, U | V | None]]
+```
 
 Yield pairs of items from this iterator and another iterable, padding the shorter with `fillvalue`.
 

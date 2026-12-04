@@ -807,7 +807,7 @@ class Itr[T](Iterator[T]):
         """
         return Itr(itertools.pairwise(self._it))
 
-    def partition(self, predicate: Predicate[T]) -> tuple["Itr[T]", "Itr[T]"]:
+    def partition(self, predicate: Predicate[T]) -> "tuple[Itr[T], Itr[T]]":
         """
         Splits the elements of the iterator into two separate iterators based on a predicate.
 
@@ -1212,7 +1212,7 @@ class Itr[T](Iterator[T]):
         """
         return Itr(itertools.takewhile(predicate, self._it))
 
-    def tee(self, n: int = 2) -> tuple["Itr[T]", ...]:
+    def tee(self, n: int = 2) -> "tuple[Itr[T], ...]":
         """
         Create multiple independent Itr wrappers that iterate over the same underlying iterator. NB Consuming any of the
         returned iterators will consume the original iterator
@@ -1283,7 +1283,7 @@ class Itr[T](Iterator[T]):
 
         return Itr(gen())
 
-    def unzip[U, V](self: "Itr[tuple[U, V]]") -> tuple["Itr[U]", "Itr[V]"]:
+    def unzip[U, V](self: "Itr[tuple[U, V]]") -> "tuple[Itr[U], Itr[V]]":
         """Splits the iterator of pairs into two separate iterators, each containing the elements from one position of
         the pairs.
 

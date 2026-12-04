@@ -1,7 +1,10 @@
 import inspect
 import re
+import sys
 import textwrap
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, get_overloads
 
 from itrx import Itr
 from itrx import __version__ as itrx_version
@@ -9,8 +12,21 @@ from itrx import __version__ as itrx_version
 method_template = """
 ### `{}`
 
+```python
+{}
+```
+
 {}
 """
+
+
+def signatures(name: str, method: Callable[..., Any]) -> str:
+    """The method's signature, or one per overload"""
+    if sys.version_info < (3, 14):
+        raise RuntimeError("introspect.py needs Python 3.14+ to format signatures")
+    sigs = (inspect.signature(f, annotation_format=inspect.Format.STRING) for f in get_overloads(method) or [method])
+    # class defaults would otherwise show as e.g. "<class 'bool'>"
+    return "\n".join(name + re.sub(r"<class '(\w+)'>", r"\1", s.format(quote_annotation_strings=False)) for s in sigs)
 
 
 def to_markdown(doc: str | None) -> str:
@@ -32,7 +48,7 @@ def generate_apidoc(cls: type, file: Path) -> None:
     methods = (
         Itr(dir(cls))
         .filter(lambda m: m in ("__init__", "__iter__", "__next__") or not m.startswith("_"))
-        .map(lambda m: (m, to_markdown(getattr(cls, m).__doc__)))
+        .map(lambda m: (m, signatures(m, getattr(cls, m)), to_markdown(getattr(cls, m).__doc__)))
     )
 
     with file.open("w") as fd:
