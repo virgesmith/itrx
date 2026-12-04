@@ -349,6 +349,42 @@ def test_unzip_with_different_types() -> None:
     assert tuple(second) == (None, 3.5, "x")
 
 
+def test_pick_pairs() -> None:
+    data = [(1, "a"), (2, "b"), (3, "c")]
+    assert Itr(data).pick(0).collect() == (1, 2, 3)
+    assert Itr(data).pick(1).collect() == ("a", "b", "c")
+
+
+def test_pick_sequences() -> None:
+    data = [[1, 2, 3], [4, 5, 6]]
+    assert Itr(data).pick(2).collect() == (3, 6)
+    assert Itr(data).pick(-3).collect() == (1, 4)
+    assert Itr(["ab", "cd"]).pick(1).collect() == ("b", "d")
+
+
+def test_pick_mappings() -> None:
+    data = [{"x": 1, "y": 2}, {"x": 3, "y": 4}]
+    assert Itr(data).pick("y").collect() == (2, 4)
+
+
+def test_pick_empty() -> None:
+    assert Itr[tuple[int, int]]([]).pick(0).collect() == ()
+
+
+def test_pick_is_lazy() -> None:
+    it = Itr(itertools.count()).map(lambda i: (i, i * i)).pick(1)
+    assert it.take(4).collect() == (0, 1, 4, 9)
+
+
+def test_pick_missing() -> None:
+    it = Itr([(1, 2), (3,)]).pick(1)
+    assert it.next() == 2
+    with pytest.raises(IndexError):
+        it.next()
+    with pytest.raises(KeyError):
+        Itr([{"a": 1}]).pick("b").next()
+
+
 def test_zip_basic() -> None:
     a = Itr([1, 2, 3])
     b = [4, 5, 6]

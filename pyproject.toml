@@ -1,6 +1,6 @@
 [project]
 name = "itrx"
-version = "0.5.1"
+version = "0.5.2"
 description = "A chainable iterator adapter"
 readme = "README.md"
 authors = [
@@ -54,8 +54,12 @@ exclude = ["doc/"]
 line-length = 120
 
 [tool.ruff.lint]
-select = ["ARG", "B", "C", "D103", "E", "F", "I", "N", "PERF", "PTH", "RET", "RUF", "SIM", "UP", "W"]
+select = ["ARG", "B", "C", "D", "E", "F", "I", "N", "PERF", "PTH", "RET", "RUF", "SIM", "UP", "W"]
 ignore = ["E501"]
 
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
 [tool.ruff.lint.per-file-ignores]
-"src/test/*.py" = ["D103"]
+"src/test/*.py" = ["D"]
+"*.ipynb" = ["D"]

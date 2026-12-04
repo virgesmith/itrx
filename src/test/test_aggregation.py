@@ -136,6 +136,20 @@ def test_min_max_key() -> None:
     assert Itr(d).min(key=d.get) == "d"
 
 
+def test_min_max_default() -> None:
+    empty: list[int] = []
+    assert Itr(empty).min(default=-1) == -1
+    assert Itr(empty).min(default=-1) == -1
+    assert Itr(empty).max(key=abs, default=0) == 0
+    assert Itr([3, -7, 2]).max(key=abs, default=0) == -7
+    assert Itr([3, -7, 2]).min(default=0) == -7
+
+    assert Itr(empty).min_max(default=(0, 1)) == (0, 1)
+    assert Itr([3, -7, 2]).min_max(default=(0, 0)) == (-7, 3)
+    with pytest.raises(ValueError):
+        Itr(empty).min_max(default=None)
+
+
 def test_value_counts_basic() -> None:
     data = [1, 2, 2, 3, 1, 4, 2]
     result = Itr(data).value_counts().collect(dict)
