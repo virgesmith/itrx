@@ -1,3 +1,12 @@
+## 0.5.2
+
+### New features
+
+- `pick(index)`: lazily extract one element from each item, by position (tuples, lists, strings) or key (dicts), like `map(operator.itemgetter(index))`. E.g. `value_counts().pick(0)` gives the values by frequency. Unlike `unzip`, it does not tee the iterator. Typed precisely for pairs (`pick(0)` on `Itr[tuple[K, V]]` is `Itr[K]`), lists, strings and dicts.
+- `join(separator="")`: concatenate an `Itr[str]` into a single string (consumes the iterator).
+- `max`, `min` and `min_max` take a keyword-only `default`, returned instead of raising `ValueError` when the iterator is empty (as the builtins' `default` does).
+- `starfilter(predicate)`: lazily keep the items for which `predicate(*item)` is truthy, the filtering counterpart of `starmap`. Items are yielded unchanged.
+
 ## 0.5.1
 
 ### Breaking changes

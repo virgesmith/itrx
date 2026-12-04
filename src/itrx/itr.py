@@ -2,7 +2,8 @@ import itertools
 import math
 from collections import Counter, deque
 from collections.abc import Callable, Generator, Iterable, Iterator
-from typing import Any, TypeVar, cast, overload
+from operator import itemgetter
+from typing import Any, Literal, TypeVar, cast, overload
 
 T = TypeVar("T")
 
@@ -869,6 +870,44 @@ class Itr[T](Iterator[T]):
         except StopIteration:
             raise ValueError("peek() on an exhausted iterator") from None
 
+    @overload
+    def pick[U, V](self: "Itr[tuple[U, V]]", index: Literal[0, -2], /) -> "Itr[U]": ...
+    @overload
+    def pick[U, V](self: "Itr[tuple[U, V]]", index: Literal[1, -1], /) -> "Itr[V]": ...
+    @overload
+    def pick[U](self: "Itr[tuple[U, ...]]", index: int, /) -> "Itr[U]": ...
+    @overload
+    def pick[U](self: "Itr[list[U]]", index: int, /) -> "Itr[U]": ...
+    @overload
+    def pick(self: "Itr[str]", index: int, /) -> "Itr[str]": ...
+    @overload
+    def pick[K, V](self: "Itr[dict[K, V]]", index: K, /) -> "Itr[V]": ...
+    @overload
+    def pick(self, index: Any, /) -> "Itr[Any]": ...
+
+    def pick(self, index: Any, /) -> "Itr[Any]":
+        """Extracts the element at `index` from each item, which may be a sequence (e.g. a tuple) or a mapping.
+        Equivalent to `map(operator.itemgetter(index))`. Unlike `unzip`, this does not tee the iterator.
+
+        Args:
+            index: The position (sequences, negative indices allowed) or key (mappings) to extract.
+
+        Returns:
+            Itr: An iterator over the extracted elements.
+
+        Raises:
+            IndexError | KeyError: (when iterated) if an item has no such index or key.
+
+        Example:
+            >>> Itr("abracadabra").value_counts().pick(0).collect()
+            ('a', 'b', 'r', 'c', 'd')
+            >>> Itr([(1, "x", True), (2, "y", False)]).pick(-1).collect()
+            (True, False)
+            >>> Itr([{"name": "a", "n": 1}, {"name": "b", "n": 2}]).pick("name").collect()
+            ('a', 'b')
+        """
+        return Itr(map(itemgetter(index), cast(Iterator[Any], self._it)))
+
     def position(self, predicate: Predicate[T]) -> int | None:
         """
         Returns the index of the first element in the iterable that satisfies the given predicate, or None if there
@@ -1060,6 +1099,23 @@ class Itr[T](Iterator[T]):
         """
         return Itr(sorted(self._it, key=key, reverse=reverse))  # ty: ignore[no-matching-overload]
 
+    def starfilter(self, predicate: Callable[..., bool]) -> "Itr[T]":
+        """Yield only the items that satisfy the predicate, unpacking each item as the predicate's arguments (the
+        filtering counterpart of `starmap`). The items themselves are yielded unchanged.
+
+        Args:
+            predicate (Callable[..., bool]): A function to test each element. Each element is expected to be an
+            iterable of arguments for the function.
+
+        Returns:
+            Itr[T]: An iterator of the items for which `predicate(*item)` is truthy.
+
+        Example:
+            >>> Itr([(1, 2), (4, 3), (5, 6)]).starfilter(lambda x, y: x < y).collect()
+            ((1, 2), (5, 6))
+        """
+        return Itr(item for item in self._it if predicate(*item))  # ty: ignore[not-iterable]
+
     def starmap[U](self, func: Callable[..., U]) -> "Itr[U]":
         """
         Applies a function to the elements of the iterator, unpacking the elements as arguments.
@@ -1174,24 +1230,24 @@ class Itr[T](Iterator[T]):
         Raises:
             ValueError: If `n` is less than 1.
 
-        Notes:
-        - The implementation uses itertools.tee; the tee'd iterators share internal buffers
-          that store items produced by the original iterator until all tees have consumed them.
-          If one or more returned iterators lag behind the others, buffered items will be
-          retained and memory usage can grow.
-        - After calling this method, avoid consuming the original wrapped iterator
-          directly; use the returned Itr objects to prevent surprising interactions with the
-          shared buffer.
-        - Creating the tees is inexpensive, but the memory characteristics depend on how the
-          resulting iterators are consumed relative to each other.
+        Note:
+            - The implementation uses itertools.tee; the tee'd iterators share internal buffers
+              that store items produced by the original iterator until all tees have consumed them.
+              If one or more returned iterators lag behind the others, buffered items will be
+              retained and memory usage can grow.
+            - After calling this method, avoid consuming the original wrapped iterator
+              directly; use the returned Itr objects to prevent surprising interactions with the
+              shared buffer.
+            - Creating the tees is inexpensive, but the memory characteristics depend on how the
+              resulting iterators are consumed relative to each other.
 
-        Examples:
-        >>> i = Itr(range(3))
-        >>> a, b = i.tee(2)
-        >>> list(a)
-        [0, 1, 2]
-        >>> list(b)
-        [0, 1, 2]
+        Example:
+            >>> i = Itr(range(3))
+            >>> a, b = i.tee(2)
+            >>> list(a)
+            [0, 1, 2]
+            >>> list(b)
+            [0, 1, 2]
         """
         if n < 1:
             raise ValueError(f"tee requires at least 1 iterator, got {n}")

@@ -1,16 +1,17 @@
-# `Itr` v0.5.1 class documentation
+# `Itr` v0.5.2 class documentation
+
 A generic iterator adaptor class inspired by Rust's Iterator trait, providing a composable API for
 functional-style iteration and transformation over Python iterables.
+
 ## Public methods
 
 ### `__init__`
 
 Initialize the Itr with an iterable.
 
-Args:
+**Args:**
+
     it (Iterable[T]): The iterable to wrap.
-
-
 
 ### `__iter__`
 
@@ -22,24 +23,25 @@ Implement the next method of the Iterator protocol
 
 ### `accumulate`
 
-
 Return an iterator over the accumulated results of applying the function (or sum by default) to the items. Does
 not collapse the iterator like `reduce` or `fold`
 
-Args:
+**Args:**
+
     func (Callable[[T, T], T] | None): A binary function to accumulate results. Defaults to addition.
     initial (T | None): An optional starting value. If specified, this value will be the first element of
     the resulting iterator
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator of accumulated results.
 
-Example:
+**Example:**
+
     >>> list(Itr([1, 2, 3]).accumulate())
     [1, 3, 6]
     >>> list(Itr([2, 3, 4]).accumulate(lambda x, y: x * y))
     [2, 6, 24]
-
 
 ### `all`
 
@@ -47,18 +49,20 @@ Return True if all elements in the iterator satisfy the predicate (by default, i
 
 Short-circuits at the first failure. An empty iterator returns True.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function to test each element. Defaults to `bool` (truthiness).
 
-Returns:
+**Returns:**
+
     bool: True if all elements satisfy the predicate, False otherwise.
 
-Example:
+**Example:**
+
     >>> Itr([1, 2, 0]).all()
     False
     >>> Itr([2, 4, 6]).all(lambda x: x % 2 == 0)
     True
-
 
 ### `any`
 
@@ -66,81 +70,87 @@ Return True if any element in the iterator satisfies the predicate (by default, 
 
 Short-circuits at the first success. An empty iterator returns False.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function to test each element. Defaults to `bool` (truthiness).
 
-Returns:
+**Returns:**
+
     bool: True if any element satisfies the predicate, False otherwise.
 
-Example:
+**Example:**
+
     >>> Itr([0, "", None]).any()
     False
     >>> Itr([1, 2, 3]).any(lambda x: x > 2)
     True
 
-
 ### `batched`
-
 
 Groups the elements of the iterator into batches of size `n`.
 
-Args:
+**Args:**
+
     n (int): The size of each batch. Must be at least 1.
 
-Returns:
+**Returns:**
+
     Itr[tuple[T, ...]]: An iterator yielding tuples of up to `n` elements from the original iterator.
 
-Raises:
+**Raises:**
+
     ValueError: If `n` is less than 1.
 
-Example:
+**Example:**
+
     >>> list(Itr(range(7)).batched(3))
     [(0, 1, 2), (3, 4, 5), (6,)]
-
 
 ### `chain`
 
 Chain this iterator with one or more other iterables, yielding all items from self followed by all items from
 each of the others in turn.
 
-Args:
+**Args:**
+
     *others (Iterable[U]): The iterables to chain on.
 
-Returns:
+**Returns:**
+
     Itr[T | U]: A new iterator yielding items from all the iterables.
 
-Example:
+**Example:**
+
     >>> Itr([1, 2]).chain([3], (4, 5)).collect()
     (1, 2, 3, 4, 5)
 
-
 ### `chunk_by`
-
 
 Group *consecutive* elements that share the same key, lazily. Unlike `groupby`, the input is not sorted, so
 only adjacent runs are grouped (mirroring `itertools.groupby` and Rust's `chunk_by`). This preserves order and
 works on infinite iterators.
 
-Args:
+**Args:**
+
     grouper (Callable[[T], U]): The key function applied to each element.
 
-Returns:
+**Returns:**
+
     Itr[tuple[U, tuple[T, ...]]]: An iterator over (key, group) pairs, where each group is a tuple of the
     consecutive elements sharing that key.
 
-Example:
+**Example:**
+
     >>> Itr([1, 1, 2, 3, 3, 1]).chunk_by(lambda x: x).map(lambda kv: kv[0]).collect()
     (1, 2, 3, 1)
-
 
 ### `collect`
 
 Collect all remaining items from the iterator into a container (tuple by default).
 
-Returns:
+**Returns:**
+
     The remaining items collected into the given container type.
-
-
 
 ### `compress`
 
@@ -148,16 +158,18 @@ Yield only the items whose corresponding selector is truthy (like `itertools.com
 
 Stops when either the iterator or the selectors are exhausted.
 
-Args:
+**Args:**
+
     selectors (Iterable[object]): Values whose truthiness decides whether the item in the same position is kept.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator over the selected items.
 
-Example:
+**Example:**
+
     >>> Itr("abcde").compress([1, 0, 1, 0, 1]).collect()
     ('a', 'c', 'e')
-
 
 ### `consume`
 
@@ -165,42 +177,40 @@ Exhaust the iterator. Useful when only the side effects are required (see inspec
 
 Do not use on an open-ended iterator
 
-Returns:
-    None
+**Returns:**
 
+    None
 
 ### `copy`
 
 Splits the iterator at its *current state* into two independent iterators.
 
-Returns:
+**Returns:**
+
     Itr[T]: A new Itr instance wrapping one copy of the original iterator.
-
-
 
 ### `count`
 
 Count the number of remaining items in the iterator. NB Consumes the iterator.
 
-Returns:
+**Returns:**
+
     int: The number of remaining items.
-
-
 
 ### `cycle`
 
-
 Returns a new iterator that cycles indefinitely over the elements of the current iterator.
 
-Yields:
+**Yields:**
+
     Itr[T]: An iterator that repeats the elements of the original iterator endlessly.
 
-Example:
+**Example:**
+
     >>> itr = Itr([1, 2, 3])
     >>> cycler = itr.cycle()
     >>> cycler.take(5).collect()
     (1, 2, 3, 1, 2)
-
 
 ### `dedup`
 
@@ -209,13 +219,14 @@ Lazily remove *consecutive* duplicate items, keeping the first of each run (like
 Only adjacent duplicates are removed, so the result may still contain repeated values if they are not
 contiguous. Items are compared by equality and do not need to be hashable. Works on infinite iterators.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator over the items with consecutive duplicates removed.
 
-Example:
+**Example:**
+
     >>> Itr([1, 1, 2, 2, 2, 3, 1]).dedup().collect()
     (1, 2, 3, 1)
-
 
 ### `dedup_with_count`
 
@@ -226,28 +237,31 @@ same item may appear more than once), where `value_counts` counts occurrences ov
 eager. Items are compared by equality and do not need to be hashable. Works on infinite iterators, provided
 no individual run is infinite.
 
-Returns:
+**Returns:**
+
     Itr[tuple[T, int]]: An iterator of (item, run length) pairs.
 
-Example:
+**Example:**
+
     >>> Itr([4, 4, 2, 3, 3, 1]).dedup_with_count().collect()
     ((4, 2), (2, 1), (3, 2), (1, 1))
-
 
 ### `enumerate`
 
 Yield pairs of (index, item) for each item in the iterator, where index starts at 0 or the value provided
 
-Args:
+**Args:**
+
     start (int): The index of the first item. Defaults to 0.
 
-Returns:
+**Returns:**
+
     Itr[tuple[int, T]]: An iterator of (index, item) pairs.
 
-Example:
+**Example:**
+
     >>> Itr("ab").enumerate(start=1).collect()
     ((1, 'a'), (2, 'b'))
-
 
 ### `eq`
 
@@ -258,30 +272,32 @@ short-circuits at the first difference, so unlike `tuple(a) == tuple(b)` neither
 NB This consumes as much of the iterator as it needs to. Note that `Itr` does not define `__eq__`, so `==`
 compares identity, not contents.
 
-Args:
+**Args:**
+
     other (Iterable[Any]): The iterable to compare against.
 
-Returns:
+**Returns:**
+
     bool: True if the sequences are element-wise equal.
 
-Example:
+**Example:**
+
     >>> Itr([1, 2, 3]).eq([1, 2, 3])
     True
     >>> Itr([1, 2, 3]).eq([1, 2])
     False
 
-
 ### `filter`
 
 Yield only items that satisfy the predicate.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function to test each element.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator of filtered items.
-
-
 
 ### `filter_map`
 
@@ -290,28 +306,30 @@ Map each item, keeping only the results that are not None (like Rust's `Iterator
 Equivalent to `map(mapper).filter(lambda x: x is not None)`, but typed as `Itr[U]` rather than
 `Itr[U | None]`. Only None is dropped: other falsy results such as 0 or "" are kept.
 
-Args:
+**Args:**
+
     mapper (Callable[[T], U | None]): A function mapping each item to a result, or None to drop it.
 
-Returns:
+**Returns:**
+
     Itr[U]: An iterator over the non-None results.
 
-Example:
+**Example:**
+
     >>> Itr(["1", "x", "0"]).filter_map(lambda s: int(s) if s.isdigit() else None).collect()
     (1, 0)
-
 
 ### `find`
 
 Return the first item in the iterator that satisfies the predicate, or None if not found.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function to test each element.
 
-Returns:
+**Returns:**
+
     T | None: The first matching item, or None.
-
-
 
 ### `find_map`
 
@@ -321,62 +339,61 @@ Return the first result of the mapper that is not None, or None if there is none
 Equivalent to `filter_map(mapper).next()`, except that it returns None rather than raising when there is no
 result. Short-circuits at the first result.
 
-Args:
+**Args:**
+
     mapper (Callable[[T], U | None]): A function mapping each item to a result, or None to skip it.
 
-Returns:
+**Returns:**
+
     U | None: The first non-None result, or None.
 
-Example:
+**Example:**
+
     >>> Itr(["a", "12", "3"]).find_map(lambda s: int(s) if s.isdigit() else None)
     12
-
 
 ### `flat_map`
 
 Map each item to an iterable, then flatten one level.
 
-Args:
+**Args:**
+
     mapper (Callable[[T], Iterable[U]]): A function mapping each item to an iterable.
 
-Returns:
+**Returns:**
+
     Itr[U]: An iterator over the mapped and flattened items.
-
-
 
 ### `flatten`
 
 Flatten one level of nesting in the iterator. Each item must itself be iterable.
 
-Returns:
+**Returns:**
+
     Itr[U]: An iterator over the flattened items.
-
-
 
 ### `fold`
 
 Reduce the iterator to a single value using a function and an initial value.
 
-Args:
+**Args:**
+
     init (U): The initial value.
     func (Callable[[U, T], U]): The function to combine values.
 
-Returns:
+**Returns:**
+
     U: The final reduced value.
-
-
 
 ### `for_each`
 
 Apply a function to each item in the iterator.
 
-Args:
+**Args:**
+
     func (Callable[[T], None]): The function to apply.
 
-
-
 ### `groupby`
-
 
 Sort and then group an iterable by the supplied key function. Note the following differences from itertools:
 - The iterable is pre-sorted because itertools.groupby only works correctly on sorted sequences
@@ -392,54 +409,59 @@ sorted-key order, which requires mutually-orderable keys. With `sort=False` they
 key's first appearance, and the keys need only be hashable. Either way, the items within each group keep
 their original relative order.
 
-Args:
+**Args:**
+
     grouper (Callable[[T], U]): The key function applied to each element.
     sort (bool): If True (the default), order the groups by key; otherwise by first appearance.
 
-Returns:
+**Returns:**
+
     Itr[tuple[U, tuple[T,...]]]: An iterator over the keys and tuples of values
 
-Example:
+**Example:**
+
     >>> Itr(["bb", "a", "ccc", "dd"]).groupby(len).collect()
     ((1, ('a',)), (2, ('bb', 'dd')), (3, ('ccc',)))
     >>> Itr(["bb", "a", "ccc", "dd"]).groupby(len, sort=False).collect()
     ((2, ('bb', 'dd')), (1, ('a',)), (3, ('ccc',)))
 
-
 ### `inspect`
-
 
 Applies a function to each item in the iterator for side effects, yielding the original items unchanged.
 Useful for debugging
 
-Args:
+**Args:**
+
     func (Callable[[T], None]): A function to apply to each item for side effects.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator yielding the original items after applying the function.
 
-Example:
+**Example:**
+
     >>> Itr([1, 2, 3]).inspect(print).consume()
     1
     2
     3
     >>>
 
-
 ### `interleave`
-
 
 Interleaves elements from this iterator with elements from one or more other iterables, taking one from each
 in turn (round-robin). Exhausted inputs are skipped, so the remaining elements of the longer ones are yielded
 in order.
 
-Args:
+**Args:**
+
     *others (Iterable[U]): The iterables to interleave with.
 
-Returns:
+**Returns:**
+
     Itr[T | U]: A new iterator yielding elements from self and the others in turn.
 
-Example:
+**Example:**
+
     >>> Itr([1, 3, 5]).interleave([2, 4, 6]).collect()
     (1, 2, 3, 4, 5, 6)
     >>> Itr([1, 3, 5, 7]).interleave([2, 4]).collect()
@@ -447,19 +469,17 @@ Example:
     >>> Itr([1, 4, 7]).interleave([2, 5], [3]).collect()
     (1, 2, 3, 4, 5, 7)
 
-
 ### `intersperse`
-
 
 Yield items from the iterator, inserting the given item between each pair of items.
 
-Args:
+**Args:**
+
     item (U): The item to intersperse.
 
-Returns:
+**Returns:**
+
     Itr[T | U]: An iterator with the item interspersed.
-
-
 
 ### `is_sorted`
 
@@ -468,20 +488,22 @@ Check whether the remaining items are in sorted order (like Rust's `Iterator::is
 Order is non-strict, so runs of equal items are sorted. An empty or single-item iterator is sorted. The
 check short-circuits at the first item out of order, but NB it consumes the iterator either way.
 
-Args:
+**Args:**
+
     key (Callable[[T], Any] | None): Applied to each item before comparison, as in `sorted_by` (covering
         Rust's `is_sorted_by_key`). Defaults to comparing the items themselves.
     reverse (bool): If True, check for descending rather than ascending order.
 
-Returns:
+**Returns:**
+
     bool: True if the items are in the expected order.
 
-Example:
+**Example:**
+
     >>> Itr([1, 2, 2, 3]).is_sorted()
     True
     >>> Itr(["ccc", "bb", "a"]).is_sorted(len, reverse=True)
     True
-
 
 ### `join`
 
@@ -489,84 +511,89 @@ Concatenate the (string) items into a single string, separated by `separator`.
 
 NB Consumes the iterator.
 
-Args:
+**Args:**
+
     separator (str, optional): Inserted between consecutive items. Defaults to "".
 
-Returns:
+**Returns:**
+
     str: The joined string.
 
-Example:
+**Example:**
+
     >>> Itr("abc").rev().join()
     'cba'
     >>> Itr(["x", "y", "z"]).join(", ")
     'x, y, z'
 
-
 ### `last`
 
 Return the last item from the iterator. Do not use on an open-ended Iterable
 
-Returns:
+**Returns:**
+
     T: The last item.
 
-Raises:
+**Raises:**
+
     ValueError: If the iterator is empty.
-
-
 
 ### `map`
 
 Map each item in the iterator using the given function.
 
-Args:
+**Args:**
+
     mapper (Callable[[T], U]): The function to apply.
 
-Returns:
+**Returns:**
+
     Itr[U]: An iterator of mapped items.
-
-
 
 ### `map_dict`
 
 Map each item in the iterator using the given dictionary (supports defaultdict).
 
-Args:
+**Args:**
+
     mapper (dict[T, U]): The lookup to apply.
 
-Returns:
+**Returns:**
+
     Itr[U]: An iterator of mapped items.
-
-
 
 ### `map_while`
 
 Map each item in the iterator using the given function, while the predicate remains True.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function that takes an item and returns True to continue taking items, or False to stop.
     mapper (Callable[[T], U]): The function to apply.
 
-Returns:
+**Returns:**
+
     Itr[U]: An iterator of mapped items.
-
-
 
 ### `max`
 
-
 Return the maximum element from the iterator, optionally using a key function.
 
-Args:
+**Args:**
+
     key (Callable[[T], Any] | None, optional): A function to extract a comparison key from each element. Defaults to None.
     default (T | None, optional): The value to return if the iterator is empty. Defaults to None (raise).
 
-Returns:
+**Returns:**
+
     T: The maximum element in the iterator, or `default` if it is empty.
 
-Raises:
+**Raises:**
+
     ValueError: If the iterator is empty and no default is given.
 
-Example:
+**Example:**
+
     >>> Itr([3, 1, 4, 1, 5]).max()
     5
     >>> Itr(["bb", "a", "ccc"]).max(len)
@@ -574,30 +601,31 @@ Example:
     >>> Itr[int]([]).max(default=0)
     0
 
-
 ### `min`
-
 
 Return the minimum element from the iterator, optionally using a key function.
 
-Args:
+**Args:**
+
     key (Callable[[T], Any] | None, optional): A function to extract a comparison key from each element. Defaults to None.
     default (T | None, optional): The value to return if the iterator is empty. Defaults to None (raise).
 
-Returns:
+**Returns:**
+
     T: The minimum element in the iterator, or `default` if it is empty.
 
-Raises:
+**Raises:**
+
     ValueError: If the iterator is empty and no default is given.
 
-Example:
+**Example:**
+
     >>> Itr([3, 1, 4, 1, 5]).min()
     1
     >>> Itr(["bb", "a", "ccc"]).min(len)
     'a'
     >>> Itr[int]([]).min(default=0)
     0
-
 
 ### `min_max`
 
@@ -606,19 +634,23 @@ Return the minimum and maximum elements in a single pass, optionally using a key
 Ties resolve as for the `min` and `max` builtins: the first minimal and the first maximal element are returned.
 NB Consumes the iterator.
 
-Args:
+**Args:**
+
     key (Callable[[T], Any] | None, optional): A function to extract a comparison key from each element.
         Defaults to comparing the elements themselves.
     default (tuple[T, T] | None, optional): The value to return if the iterator is empty. Defaults to None
         (raise).
 
-Returns:
+**Returns:**
+
     tuple[T, T]: The (minimum, maximum) elements, or `default` if the iterator is empty.
 
-Raises:
+**Raises:**
+
     ValueError: If the iterator is empty and no default is given.
 
-Example:
+**Example:**
+
     >>> Itr([3, 1, 4, 1, 5]).min_max()
     (1, 5)
     >>> Itr(["bb", "a", "ccc", "dd"]).min_max(len)
@@ -626,27 +658,25 @@ Example:
     >>> Itr[int]([]).min_max(default=(0, 0))
     (0, 0)
 
-
 ### `next`
 
 Return the next item from the iterator, if available. Otherwise raises StopIteration
 
-Returns:
+**Returns:**
+
     T: The next item.
-
-
 
 ### `next_chunk`
 
 Return a tuple of the next n items from the iterator.
 
-Args:
+**Args:**
+
     n (int): The number of items to yield.
 
-Returns:
+**Returns:**
+
     tuple[T, ...]: The next n items (or fewer if the iterator is exhausted).
-
-
 
 ### `next_if`
 
@@ -655,13 +685,16 @@ Consume and return the next item only if it satisfies the predicate (like Rust's
 If the next item fails the predicate it is left in place (retrievable by a subsequent `next` or `peek`),
 and None is returned. None is also returned if the iterator is exhausted.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function to test the next item.
 
-Returns:
+**Returns:**
+
     T | None: The next item if it satisfies the predicate, otherwise None.
 
-Example:
+**Example:**
+
     >>> it = Itr([1, 2, 3])
     >>> it.next_if(lambda x: x < 3)
     1
@@ -672,7 +705,6 @@ Example:
     >>> it.next()
     3
 
-
 ### `nth`
 
 Return the n-th item (0-based) from the iterator, consuming the preceding items.
@@ -680,20 +712,23 @@ Return the n-th item (0-based) from the iterator, consuming the preceding items.
 This matches Rust's ``Iterator::nth`` and Python's 0-based indexing conventions: ``nth(0)`` returns the first
 item, ``nth(1)`` the second, and so on.
 
-Args:
+**Args:**
+
     n (int): The index (0-based) of the item to return.
 
-Returns:
+**Returns:**
+
     T: The n-th item.
 
-Raises:
+**Raises:**
+
     ValueError: if n < 0
     IndexError: if the iterator has fewer than n + 1 items (as when indexing a sequence past its end).
 
-Example:
+**Example:**
+
     >>> Itr("abc").nth(1)
     'b'
-
 
 ### `pairwise`
 
@@ -702,20 +737,20 @@ Returns an iterator that yields consecutive pairs of elements from the iterable.
 Each item produced is a tuple containing two consecutive elements from the original iterable.
 For example, given [1, 2, 3, 4], the `Itr` returned from this method yields (1, 2), (2, 3), (3, 4).
 
-Returns:
+**Returns:**
+
     Itr[tuple[T, T]]: An iterator over consecutive pairs from the original iterable.
-
-
 
 ### `partition`
 
-
 Splits the elements of the iterator into two separate iterators based on a predicate.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function that takes an element and returns True or False.
 
-Returns:
+**Returns:**
+
     tuple[Itr[T], Itr[T]]: A tuple containing two iterators:
         - The first iterator yields elements for which the predicate returns True.
         - The second iterator yields elements for which the predicate returns False.
@@ -724,27 +759,31 @@ Both iterators are lazy and share the source, and the predicate is called exactl
 for one iterator are buffered while the other is being consumed, so memory can grow if one side lags far behind
 (as with `tee`).
 
-Example:
+**Example:**
+
     >>> even, odd = Itr(range(6)).partition(lambda x: x % 2 == 0)
     >>> even.collect(), odd.collect()
     ((0, 2, 4), (1, 3, 5))
-
 
 ### `peek`
 
 Returns the next element in the sequence without advancing the iterator.
 
-Returns:
+**Returns:**
+
     T: The next element in the sequence.
 
-Raises:
+**Raises:**
+
     ValueError: If the iterator is exhausted.
 
-Note:
+**Note:**
+
     This method copies the iterator to avoid modifying the original iterator's state. The copy is cheap
     even for repeated peeks: `itertools.tee` re-tees an already-teed iterator without adding a layer.
 
-Example:
+**Example:**
+
     >>> it = Itr([1, 2])
     >>> it.peek(), it.peek()
     (1, 1)
@@ -753,25 +792,51 @@ Example:
     >>> it.peek()
     2
 
+### `pick`
+
+Extracts the element at `index` from each item, which may be a sequence (e.g. a tuple) or a mapping.
+Equivalent to `map(operator.itemgetter(index))`. Unlike `unzip`, this does not tee the iterator.
+
+**Args:**
+
+    index: The position (sequences, negative indices allowed) or key (mappings) to extract.
+
+**Returns:**
+
+    Itr: An iterator over the extracted elements.
+
+**Raises:**
+
+    IndexError | KeyError: (when iterated) if an item has no such index or key.
+
+**Example:**
+
+    >>> Itr("abracadabra").value_counts().pick(0).collect()
+    ('a', 'b', 'r', 'c', 'd')
+    >>> Itr([(1, "x", True), (2, "y", False)]).pick(-1).collect()
+    (True, False)
+    >>> Itr([{"name": "a", "n": 1}, {"name": "b", "n": 2}]).pick("name").collect()
+    ('a', 'b')
 
 ### `position`
-
 
 Returns the index of the first element in the iterable that satisfies the given predicate, or None if there
 is no such element (like Rust's `Iterator::position`). The index counts from the iterator's current position.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function that takes an element and returns True if the element matches the condition.
 
-Returns:
+**Returns:**
+
     int | None: The index of the first matching element, or None.
 
-Example:
+**Example:**
+
     >>> Itr("abc").position(lambda c: c == "b")
     1
     >>> Itr("abc").position(lambda c: c == "z") is None
     True
-
 
 ### `prod`
 
@@ -779,80 +844,83 @@ Return the product of `start` and all items in the iterator (so `start` if empty
 
 The items must support multiplication (e.g. numbers).
 
-Args:
+**Args:**
+
     start (T | int): The initial value, multiplied by each item in turn. Defaults to 1.
 
-Returns:
+**Returns:**
+
     T: The product of all items.
 
-Example:
+**Example:**
+
     >>> Itr([2, 3, 4]).prod()
     24
     >>> Itr([2, 3]).prod(10)
     60
 
-
 ### `product`
-
 
 Creates a new iterator over the cartesian product of self and the other iterator
 
-Args:
+**Args:**
+
     other (Iterable[U]): Another iterable.
 
-Returns:
-    Itr[tuple[T, U]]: Iterator of 2-tuples with elements from each input iterator.
+**Returns:**
 
+    Itr[tuple[T, U]]: Iterator of 2-tuples with elements from each input iterator.
 
 ### `reduce`
 
 Reduce the iterator to a single value using a function, taking the first item as the initial value.
 
-Args:
+**Args:**
+
     func (Callable[[T, T], T]): The function to combine values.
 
-Returns:
+**Returns:**
+
     T: The final reduced value.
 
-Raises:
+**Raises:**
+
     TypeError: If the iterator is empty, as with `functools.reduce` (use `fold` to supply an initial value
         instead).
 
-Example:
+**Example:**
+
     >>> Itr([3, 1, 4]).reduce(max)
     4
 
-
 ### `repeat`
-
 
 Returns a new iterator that repeats the elements of the current iterator `n` times.
 
-Args:
+**Args:**
+
     n (int): The number of times to repeat the elements.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator yielding the elements of the original iterator repeated `n` times.
 
-Note:
-    This implementation creates `n` independent iterators using `itertools.tee`, which may be inefficient for large `n` or large input iterators.
+**Note:**
 
+    This implementation creates `n` independent iterators using `itertools.tee`, which may be inefficient for large `n` or large input iterators.
 
 ### `rev`
 
 Return a reversed iterator over the remaining items (materializes the sequence).
 
-Returns:
+**Returns:**
+
     Itr[T]: A reversed iterator.
-
-
 
 ### `rolling`
 
-
 Rolling window (generalisation of pairwise)
 Rather than copying the iterator multiple times, collect n, yield the sequence and incrementally drop/add
-
 
 ### `scan`
 
@@ -863,43 +931,45 @@ None to stop iterating. This generalises `accumulate`: the state need not be the
 and iteration can terminate on a condition. Yielding None as an *output* is unambiguous, since the halt
 signal is the entire return value rather than the output value.
 
-Args:
+**Args:**
+
     init (S): The initial state.
     func (Callable[[S, T], tuple[S, U] | None]): Maps (state, item) to (new state, output), or None to stop.
 
-Returns:
+**Returns:**
+
     Itr[U]: An iterator over the outputs.
 
-Example:
+**Example:**
+
     >>> Itr([1, 2, 3, 4]).scan(0, lambda total, x: (total + x, total + x)).collect()
     (1, 3, 6, 10)
     >>> Itr([1, 2, 3, 4]).scan(0, lambda total, x: None if total + x > 5 else (total + x, total + x)).collect()
     (1, 3)
 
-
 ### `skip`
 
 Skip the next n items in the iterator.
 
-Args:
+**Args:**
+
     n (int): The number of items to skip.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator over the remaining items.
-
-
 
 ### `skip_while`
 
 Skip items in the iterator as long as the predicate is true.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function to test each element.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator over the remaining items once the predicate first fails.
-
-
 
 ### `sorted_by`
 
@@ -909,49 +979,71 @@ given.
 This method is **eager**: it consumes and materialises the whole iterator immediately (so it must not be
 used on an infinite iterator). The sort is stable: items that compare equal retain their relative order.
 
-Args:
+**Args:**
+
     key (Callable[[T], Any] | None): A function to extract a comparison key from each item. Defaults to
         comparing the items themselves.
     reverse (bool): If True, sort in descending order. Defaults to False.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator over the sorted items.
 
-Example:
+**Example:**
+
     >>> Itr(["ccc", "a", "bb"]).sorted_by(len).collect()
     ('a', 'bb', 'ccc')
     >>> Itr([3, 1, 2]).sorted_by(reverse=True).collect()
     (3, 2, 1)
 
+### `starfilter`
+
+Yield only the items that satisfy the predicate, unpacking each item as the predicate's arguments (the
+filtering counterpart of `starmap`). The items themselves are yielded unchanged.
+
+**Args:**
+
+    predicate (Callable[..., bool]): A function to test each element. Each element is expected to be an
+    iterable of arguments for the function.
+
+**Returns:**
+
+    Itr[T]: An iterator of the items for which `predicate(*item)` is truthy.
+
+**Example:**
+
+    >>> Itr([(1, 2), (4, 3), (5, 6)]).starfilter(lambda x, y: x < y).collect()
+    ((1, 2), (5, 6))
 
 ### `starmap`
 
-
 Applies a function to the elements of the iterator, unpacking the elements as arguments.
 
-Args:
+**Args:**
+
     func (Callable[[T], U]): A function to apply to each element. Each element is expected to be an iterable of arguments for the function.
 
-Returns:
+**Returns:**
+
     Itr[U]: A new iterator with the results of applying the function to each unpacked element.
 
-Example:
+**Example:**
+
     >>> itr = Itr([(1, 2), (3, 4)])
     >>> list(itr.starmap(lambda x, y: x + y))
     [3, 7]
-
 
 ### `step_by`
 
 Yield every n-th item from the iterator.
 
-Args:
+**Args:**
+
     n (int): The step size.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator yielding every n-th item.
-
-
 
 ### `sum`
 
@@ -960,30 +1052,32 @@ Return the sum of `start` and all items in the iterator (so `start` if empty). N
 The items must support addition with `start`: with the default of 0 that means numbers. Pass e.g. `start=[]` to
 concatenate lists (as with the `sum` builtin, strings are rejected: use `"".join` instead).
 
-Args:
+**Args:**
+
     start (T | int): The initial value, to which each item is added in turn. Defaults to 0.
 
-Returns:
+**Returns:**
+
     T: The sum of all items.
 
-Example:
+**Example:**
+
     >>> Itr([1, 2, 3]).sum()
     6
     >>> Itr([[1], [2, 3]]).sum([])
     [1, 2, 3]
 
-
 ### `take`
 
 Return an iterator over the next n items from the iterator.
 
-Args:
+**Args:**
+
     n (int): The number of items to take.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator over the next n items.
-
-
 
 ### `take_last`
 
@@ -992,34 +1086,36 @@ Return an iterator over the last n items (or all of them, if there are fewer tha
 This method is **eager**: it consumes the whole iterator immediately to find its end (so it must not be used on
 an infinite iterator), but only ever holds n items in memory.
 
-Args:
+**Args:**
+
     n (int): The number of items to keep.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator over the last n items.
 
-Raises:
+**Raises:**
+
     ValueError: if n < 0
 
-Example:
+**Example:**
+
     >>> Itr(range(10)).take_last(3).collect()
     (7, 8, 9)
-
 
 ### `take_while`
 
 Yield items from the iterator as long as the given predicate is true.
 
-Args:
+**Args:**
+
     predicate (Callable[[T], bool]): A function that takes an item and returns True to continue taking items, or False to stop.
 
-Returns:
+**Returns:**
+
     Itr[T]: A new Itr yielding items while the predicate is true.
 
-
-
 ### `tee`
-
 
 Create multiple independent Itr wrappers that iterate over the same underlying iterator. NB Consuming any of the
 returned iterators will consume the original iterator
@@ -1028,34 +1124,38 @@ This method calls itertools.tee on the wrapped iterator and returns a tuple of I
 objects, each wrapping one of the tee'd iterators. Each returned Itr yields the same
 sequence of items and can be consumed independently of the others.
 
-Args:
+**Args:**
+
     n (int, optional): Number of independent iterators to create (default: 2). Must be >= 1.
 
-Returns:
+**Returns:**
+
     tuple[Itr[T], ...]: Tuple of length `n` containing the newly created Itr objects.
 
-Raises:
+**Raises:**
+
     ValueError: If `n` is less than 1.
 
-Notes:
-- The implementation uses itertools.tee; the tee'd iterators share internal buffers
-  that store items produced by the original iterator until all tees have consumed them.
-  If one or more returned iterators lag behind the others, buffered items will be
-  retained and memory usage can grow.
-- After calling this method, avoid consuming the original wrapped iterator
-  directly; use the returned Itr objects to prevent surprising interactions with the
-  shared buffer.
-- Creating the tees is inexpensive, but the memory characteristics depend on how the
-  resulting iterators are consumed relative to each other.
+**Note:**
 
-Examples:
->>> i = Itr(range(3))
->>> a, b = i.tee(2)
->>> list(a)
-[0, 1, 2]
->>> list(b)
-[0, 1, 2]
+    - The implementation uses itertools.tee; the tee'd iterators share internal buffers
+      that store items produced by the original iterator until all tees have consumed them.
+      If one or more returned iterators lag behind the others, buffered items will be
+      retained and memory usage can grow.
+    - After calling this method, avoid consuming the original wrapped iterator
+      directly; use the returned Itr objects to prevent surprising interactions with the
+      shared buffer.
+    - Creating the tees is inexpensive, but the memory characteristics depend on how the
+      resulting iterators are consumed relative to each other.
 
+**Example:**
+
+    >>> i = Itr(range(3))
+    >>> a, b = i.tee(2)
+    >>> list(a)
+    [0, 1, 2]
+    >>> list(b)
+    [0, 1, 2]
 
 ### `unique`
 
@@ -1065,36 +1165,37 @@ Unlike `dedup`, duplicates need not be adjacent; unlike `collect(set)`, order is
 infinite iterator. The seen items (or their keys) are held in a set, so they must be hashable, and memory
 grows with the number of distinct values.
 
-Args:
+**Args:**
+
     key (Callable[[T], Any] | None): Applied to each item to decide uniqueness. Defaults to the item itself.
 
-Returns:
+**Returns:**
+
     Itr[T]: An iterator over the first occurrence of each distinct item (or key).
 
-Example:
+**Example:**
+
     >>> Itr([3, 1, 3, 2, 1]).unique().collect()
     (3, 1, 2)
     >>> Itr(["apple", "avocado", "banana"]).unique(lambda s: s[0]).collect()
     ('apple', 'banana')
-
 
 ### `unzip`
 
 Splits the iterator of pairs into two separate iterators, each containing the elements from one position of
 the pairs.
 
-Returns:
+**Returns:**
+
     tuple[Itr[U], Itr[V]]: A tuple containing two Itr instances. The first contains all first elements,
     and the second contains all second elements from the original iterator of pairs.
 
-Note:
+**Note:**
+
     This implementation does not materialize the entire iterator at once. It uses itertools.tee to split the iterator,
     and then maps over each to extract the respective elements.
 
-
-
 ### `value_counts`
-
 
 Returns an iterator over the number of times distinct items appear in the original iterator, most common
 first (like pandas' `value_counts`). Ties are ordered by first appearance. Items must be hashable, and the
@@ -1103,30 +1204,33 @@ result can be collected into a dict.
 This method is **eager**: it consumes the whole iterator immediately, so do not use it on an infinite
 iterator.
 
-Returns:
+**Returns:**
+
     Itr[tuple[T, int]]: An iterator of (value, count) pairs in descending count order.
 
-Example:
+**Example:**
+
     >>> Itr("abracadabra").value_counts().collect()
     (('a', 5), ('b', 2), ('r', 2), ('c', 1), ('d', 1))
-
 
 ### `zip`
 
 Yield pairs of items from this iterator and another iterable, stopping at the end of the shorter one.
 
-Args:
+**Args:**
+
     other (Iterable[U]): The other iterable.
     strict (bool): If True, raise `ValueError` (when the shorter input runs out, since this is lazy) if the
         inputs differ in length, as with the `zip` builtin. Defaults to False.
 
-Returns:
+**Returns:**
+
     Itr[tuple[T, U]]: An iterator of paired items.
 
-Example:
+**Example:**
+
     >>> Itr([1, 2, 3]).zip("ab").collect()
     ((1, 'a'), (2, 'b'))
-
 
 ### `zip_longest`
 
@@ -1135,14 +1239,16 @@ Yield pairs of items from this iterator and another iterable, padding the shorte
 Unlike `zip`, iteration continues until the longer input is exhausted, with missing values replaced by
 `fillvalue`.
 
-Args:
+**Args:**
+
     other (Iterable[U]): The other iterable.
     fillvalue (V | None): The value used to pad the shorter input. Defaults to None.
 
-Returns:
+**Returns:**
+
     Itr[tuple[T | V | None, U | V | None]]: An iterator of paired items.
 
-Example:
+**Example:**
+
     >>> Itr([1, 2, 3]).zip_longest("ab", fillvalue="-").collect()
     ((1, 'a'), (2, 'b'), (3, '-'))
-

@@ -70,13 +70,14 @@ sources — with the exception of `product`, which materialises `other` up front
 
 `accumulate`, `batched`, `chain`, `chunk_by`, `compress`, `copy`, `cycle`, `dedup`,
 `dedup_with_count`, `enumerate`, `filter`, `filter_map`, `flat_map`, `flatten`, `inspect`,
-`interleave`, `intersperse`, `map`, `map_dict`, `map_while`, `pairwise`, `partition`, `product`,
-`repeat`, `rolling`, `scan`, `skip`, `skip_while`, `starmap`, `step_by`, `take`, `take_while`,
+`interleave`, `intersperse`, `map`, `map_dict`, `map_while`, `pairwise`, `partition`, `pick`,
+`product`, `repeat`, `rolling`, `scan`, `skip`, `skip_while`, `starfilter`, `starmap`, `step_by`,
+`take`, `take_while`,
 `tee`, `unique`, `unzip`, `zip`, `zip_longest`
 
 **Eager** (consume the iterator, return a concrete value; **never** on an infinite source):
 
-- Collection: `collect`, `last`, `next`, `next_chunk`, `next_if`, `nth`, `position`, `peek`
+- Collection: `collect`, `join`, `last`, `next`, `next_chunk`, `next_if`, `nth`, `position`, `peek`
 - Aggregation: `all`, `any`, `consume`, `count`, `eq`, `find`, `find_map`, `fold`, `for_each`,
   `is_sorted`, `max`, `min`, `min_max`, `prod`, `reduce`, `sum`
 - Whole-input: `groupby`, `sorted_by`, `value_counts`, `rev`, `take_last` (these return an `Itr`,
@@ -103,6 +104,8 @@ short-circuit on the first difference or inversion, so they too are safe on an i
   `groupby`, `chunk_by`, `value_counts` or a `map` that returns pairs first.
 - `collect(set)` gives the distinct items but drops order; the lazy `unique()` keeps the first
   occurrence of each, in order.
+- `join(separator="")` concatenates an `Itr[str]` into one string — prefer it to
+  `collect("".join)`, which runs but does not type-check.
 - `for_each(func)` is the side-effecting terminal; `consume()` exhausts for side effects alone
   (pair it with `inspect`); `fold(init, func)` is the general terminal reduction.
 
@@ -167,7 +170,13 @@ short-circuit on the first difference or inversion, so they too are safe on an i
   fillvalue=...)` runs to the longer, padding. `chain(*others)` and `interleave(*others)` take any
   number of iterables; `interleave` round-robins and keeps going with the longer ones.
 - **`starmap(f)` unpacks each item as `*args`** — use it after `zip`, `enumerate`, `pairwise` or
-  `product` instead of `map(lambda t: f(*t))`.
+  `product` instead of `map(lambda t: f(*t))`. **`starfilter(pred)`** is the filtering
+  counterpart: it keeps items for which `pred(*item)` is truthy, yielding the items unchanged.
+- **`pick(index)` extracts one element from each item** — by position for tuples/lists/strings
+  (negative indices allowed), or by key for dicts — like `map(operator.itemgetter(index))`. Use it
+  instead of `map(lambda kv: kv[0])`, e.g. `value_counts().pick(0)` for values by frequency or
+  `groupby(f).pick(0)` for the group keys. Prefer it to `unzip` when only one half is needed, as
+  it does not tee. It is typed precisely for pairs (`pick(0)` on `Itr[tuple[K, V]]` is `Itr[K]`).
 - **`map_dict(mapping)`** looks each item up in a `dict` (a `defaultdict` works); a missing key
   raises `KeyError`.
 - **`batched(n)` yields non-overlapping tuples** (the last possibly short); **`rolling(n)`** yields
