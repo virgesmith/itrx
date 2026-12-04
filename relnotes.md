@@ -7,6 +7,11 @@
 - `max`, `min` and `min_max` take a keyword-only `default`, returned instead of raising `ValueError` when the iterator is empty (as the builtins' `default` does).
 - `starfilter(predicate)`: lazily keep the items for which `predicate(*item)` is truthy, the filtering counterpart of `starmap`. Items are yielded unchanged.
 
+### Documentation
+
+- Every public method now has a doctest example, and docstrings follow the Google convention, enforced by ruff's `D` rules.
+- `doc/apidoc.md` shows each method's signature (every overload, for `pick` and `collect`) and renders properly on GitHub: examples are code blocks, other sections are plain text.
+
 ## 0.5.1
 
 ### Breaking changes
