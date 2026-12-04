@@ -1,5 +1,6 @@
 import inspect
 import re
+import textwrap
 from pathlib import Path
 
 from itrx import Itr
@@ -13,9 +14,15 @@ method_template = """
 
 
 def to_markdown(doc: str | None) -> str:
-    """Make a Google-style docstring render as markdown: a blank line after each section header (e.g. `Example:`)
-    turns its indented body into a code block, rather than run-on paragraph text"""
-    return re.sub(r"^(\w+):$", r"**\1:**\n", inspect.cleandoc(doc or ""), flags=re.MULTILINE)
+    """Render a Google-style docstring as markdown. Example (always the last section) becomes a code block; elsewhere
+    indentation is replaced by hard line breaks, as markdown would otherwise make indented text a code block"""
+    text, _, example = inspect.cleandoc(doc or "").partition("\nExample:\n")
+    text = re.sub(r"^(\w+):$", r"**\1:**", text, flags=re.MULTILINE)
+    text = re.sub(r"\n +- ", "\n- ", text)
+    text = re.sub(r"\n +", "\\\n", text)
+    if example:
+        text = text.rstrip() + f"\n\n**Example:**\n\n```python\n{textwrap.dedent(example)}\n```"
+    return text
 
 
 def generate_apidoc(cls: type, file: Path) -> None:
