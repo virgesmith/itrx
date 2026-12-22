@@ -76,12 +76,13 @@ when the next item is requested:
 
 **Lazy** (return a new `Itr` and consume nothing until pulled, so they are safe on infinite
 sources — with the exception of `product`, which materialises `other` up front like
-`itertools.product` does):
+`itertools.product` does, and `combinations` and `permutations`, which read the whole input before
+yielding the first item):
 
-`accumulate`, `batched`, `chain`, `chunk_by`, `compress`, `copy`, `cycle`, `dedup`,
+`accumulate`, `batched`, `chain`, `chunk_by`, `combinations`, `compress`, `copy`, `cycle`, `dedup`,
 `dedup_with_count`, `enumerate`, `filter`, `filter_map`, `flat_map`, `flatten`, `inspect`,
-`interleave`, `intersperse`, `iterate`, `map`, `map_dict`, `map_while`, `pairwise`, `partition`, `pick`,
-`product`, `repeat`, `rolling`, `scan`, `skip`, `skip_while`, `starfilter`, `starmap`, `step_by`,
+`interleave`, `intersperse`, `iterate`, `map`, `map_dict`, `map_while`, `pairwise`, `partition`,
+`permutations`, `pick`, `product`, `repeat`, `rolling`, `scan`, `skip`, `skip_while`, `starfilter`, `starmap`, `step_by`,
 `successors`, `take`, `take_while`, `tee`, `unique`, `unzip`, `zip`, `zip_longest`
 
 **Eager** (consume the iterator, return a concrete value; **never** on an infinite source):
@@ -173,7 +174,8 @@ never returns. (`eq` also stops if either input ends.) The same goes for a searc
   the returned one. `cycle()` repeats indefinitely.
 - **`flatten()` removes exactly one level** of nesting and every item must itself be iterable
   (note that `str` is, which flattens strings into characters). `flat_map(f)` is
-  `map(f).flatten()`.
+  `map(f).flatten()`. The element type is kept whenever the items are typed as iterables
+  (`Itr[list[int]]` flattens to `Itr[int]`); otherwise `Itr[Any]`.
 - **`filter_map(f)` drops only `None` results** (not `0` or `""`), and is typed `Itr[U]` rather
   than `Itr[U | None]`, so prefer it to `map(f).filter(...)`. `find_map(f)` is its first result.
 - **`zip(other, *, strict=False)` stops at the shorter input**; with `strict=True` it raises
@@ -200,6 +202,10 @@ never returns. (`eq` also stops if either input ends.) The same goes for a searc
   start value (`sum([])` concatenates lists; strings are rejected, as by the builtin).
 - **`product(other)` materialises `other`** (as `itertools.product` does), so the *other* iterable
   must be finite even though the chain stays lazy in `self`.
+- **`combinations(n)` gives each selection of `n` items once**, in input order, so
+  `combinations(2)` visits each unordered pair once where `product` visits it twice (and pairs an
+  item with itself). **`permutations(n=None)`** gives every ordered arrangement. Both distinguish
+  items by position, not value, and are typed `Itr[tuple[T, T]]` for `n=2`.
 - **`inspect(func)` is the lazy debugging hook** — it calls `func` on each item and passes it
   through unchanged, so you can drop it mid-chain without altering results.
 - **`scan(init, func)` is `accumulate` with a separate state type and an early exit.** `func(state,

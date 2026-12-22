@@ -33,6 +33,7 @@ Coverage is enforced at 100% (`--cov-fail-under=100`). Every new code path needs
 
 ## Developer Rules
 
+- **Keep it simple.** Code defensively but do not sacrifice readability by guarding against errors that are almost impossible in practice. Prefer the most straightforward implementation that meets the requirements: build on existing methods and the standard library (`itertools`, `functools`, `collections`) rather than hand-rolling logic, and avoid speculative generality, extra parameters, or abstractions that no current caller needs. If a simpler version would be slightly less efficient but much clearer, choose clarity unless performance is a documented requirement.
 - **No new runtime dependencies.** This is a zero-dependency library. Dev-only tools go in `[dependency-groups.dev]` in [pyproject.toml](pyproject.toml).
 - **Lazy by default.** New methods on `Itr` must return an `Itr` (i.e. stay lazy) unless they are terminal consumers (like `collect`, `for_each`, `fold`).
 - **Doctests are first-class.** Every public method must have a doctest that serves as both documentation and test. Keep examples minimal and self-contained.

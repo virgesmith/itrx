@@ -234,6 +234,38 @@ tuple[T, ...] | list[T] | set[T] | dict[K, V]: The remaining items, in the given
 {0: 'a', 1: 'b'}
 ```
 
+### `combinations`
+
+```python
+combinations(self, n: Literal[2]) -> Itr[tuple[T, T]]
+combinations(self, n: int) -> Itr[tuple[T, ...]]
+```
+
+Yield every selection of `n` items from the iterator, in input order (like `itertools.combinations`).
+
+Items are distinguished by position, not value, so repeated values give repeated combinations. Each tuple keeps
+the input order, so `combinations(2)` gives each unordered pair once, where `product` would give it twice. The
+whole input is read and stored before the first combination is yielded, so do not use it on an infinite
+iterator.
+
+**Args:**\
+n (int): The number of items in each combination. Must not be negative.
+
+**Returns:**\
+Itr[tuple[T, ...]]: An iterator over the combinations, in lexicographic order of input position.
+
+**Raises:**\
+ValueError: If `n` is negative.
+
+**Example:**
+
+```python
+>>> Itr("abcd").combinations(2).collect()
+(('a', 'b'), ('a', 'c'), ('a', 'd'), ('b', 'c'), ('b', 'd'), ('c', 'd'))
+>>> Itr(range(5)).combinations(3).count()
+10
+```
+
 ### `compress`
 
 ```python
@@ -545,13 +577,17 @@ Itr[U]: An iterator over the mapped and flattened items.
 ### `flatten`
 
 ```python
-flatten(self) -> Itr[U]
+flatten(self: Iterable[Iterable[U]]) -> Itr[U]
+flatten(self) -> Itr[Any]
 ```
 
 Flatten one level of nesting in the iterator. Each item must itself be iterable.
 
+The element type is kept whenever the items are typed as iterables: flattening an `Itr[list[int]]` gives an
+`Itr[int]`. Other item types give an `Itr[Any]`.
+
 **Returns:**\
-Itr[U]: An iterator over the flattened items.
+Itr: An iterator over the flattened items.
 
 **Example:**
 
@@ -1154,6 +1190,36 @@ even for repeated peeks: `itertools.tee` re-tees an already-teed iterator withou
 1
 >>> it.peek()
 2
+```
+
+### `permutations`
+
+```python
+permutations(self, n: Literal[2]) -> Itr[tuple[T, T]]
+permutations(self, n: int | None = None) -> Itr[tuple[T, ...]]
+```
+
+Yield every ordered arrangement of `n` items drawn from the iterator (like `itertools.permutations`).
+
+Items are distinguished by position, not value, so repeated values give repeated permutations. The whole input
+is read and stored before the first permutation is yielded, so do not use it on an infinite iterator.
+
+**Args:**\
+n (int | None): The length of each permutation. Defaults to the length of the input. Must not be negative.
+
+**Returns:**\
+Itr[tuple[T, ...]]: An iterator over the permutations, in lexicographic order of input position.
+
+**Raises:**\
+ValueError: If `n` is negative.
+
+**Example:**
+
+```python
+>>> Itr("abc").permutations(2).collect()
+(('a', 'b'), ('a', 'c'), ('b', 'a'), ('b', 'c'), ('c', 'a'), ('c', 'b'))
+>>> Itr([1, 2, 3]).permutations().map(sum).collect(set)
+{6}
 ```
 
 ### `pick`

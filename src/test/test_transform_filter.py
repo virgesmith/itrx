@@ -1,6 +1,7 @@
 import itertools
 from collections import defaultdict
 from operator import mul
+from typing import Any, assert_type
 
 import pytest
 
@@ -44,6 +45,18 @@ def test_filter() -> None:
 def test_flatten() -> None:
     it = Itr([[1, 2], [3], [], [4, 5]])
     assert it.flatten().collect() == (1, 2, 3, 4, 5)
+
+
+def test_flatten_types() -> None:
+    assert_type(Itr([[1, 2], [3]]).flatten(), Itr[int])
+    assert_type(Itr([(1, "a")]).flatten(), Itr[int | str])
+    assert_type(Itr(["ab", "c"]).flatten(), Itr[str])
+    assert_type(Itr([{1: "a"}]).flatten(), Itr[int])
+    assert_type(Itr([{1, 2}]).flatten(), Itr[int])
+    assert_type(Itr([range(3)]).flatten(), Itr[int])
+    assert_type(Itr([Itr("ab")]).flatten(), Itr[str])
+    assert_type(Itr("abc").combinations(2).flatten(), Itr[str])
+    assert_type(Itr([1, 2]).flatten(), Itr[Any])
 
 
 def test_flat_map() -> None:

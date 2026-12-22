@@ -9,6 +9,11 @@
 - `all_equal()`: check whether all items are equal (like Rust itertools' `all_equal`), short-circuiting at the first mismatch. Items are compared by equality, so they need not be hashable, and an empty iterator returns True. Replaces the `len(collect(set)) == 1` idiom, which never terminates on an infinite iterator.
 - `Itr.iterate(init, func)`: static constructor for the infinite sequence `init, func(init), func(func(init)), ...` (like Haskell's and more-itertools' `iterate`).
 - `Itr.successors(init, func)`: as `iterate`, but stops when `func` returns `None` (Rust's `iter::successors`). Empty if `init` is `None`.
+- `combinations(n)` and `permutations(n=None)`: as `itertools.combinations` and `itertools.permutations`. Typed `Itr[tuple[T, T]]` for `n=2`, otherwise `Itr[tuple[T, ...]]`. Both read the whole input before yielding the first item.
+
+### Typing
+
+- `flatten` now keeps the element type whenever the items are typed as iterables, e.g. `Itr[list[int]]` flattens to `Itr[int]`. Previously its result was always untyped. Other item types give `Itr[Any]`.
 
 ### Documentation
 

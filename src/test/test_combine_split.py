@@ -1,5 +1,5 @@
 import itertools
-from typing import Never
+from typing import Never, assert_type
 
 import pytest
 
@@ -298,6 +298,42 @@ def test_product_single_empty() -> None:
 
     with pytest.raises(StopIteration):
         Itr("a").product(range(0)).next()
+
+
+def test_combinations() -> None:
+    pairs = Itr("abc").combinations(2)
+    assert_type(pairs, Itr[tuple[str, str]])
+    assert pairs.collect() == (("a", "b"), ("a", "c"), ("b", "c"))
+    triples = Itr(range(4)).combinations(3)
+    assert_type(triples, Itr[tuple[int, ...]])
+    assert triples.collect() == ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))
+
+
+def test_combinations_edge_cases() -> None:
+    assert Itr("aa").combinations(2).collect() == (("a", "a"),)
+    assert Itr("abc").combinations(0).collect() == ((),)
+    assert Itr("ab").combinations(3).collect() == ()
+    assert Itr("").combinations(1).collect() == ()
+    with pytest.raises(ValueError):
+        Itr("abc").combinations(-1)
+
+
+def test_permutations() -> None:
+    pairs = Itr("abc").permutations(2)
+    assert_type(pairs, Itr[tuple[str, str]])
+    assert pairs.collect() == (("a", "b"), ("a", "c"), ("b", "a"), ("b", "c"), ("c", "a"), ("c", "b"))
+    full = Itr(range(3)).permutations()
+    assert_type(full, Itr[tuple[int, ...]])
+    assert full.collect() == tuple(itertools.permutations(range(3)))
+
+
+def test_permutations_edge_cases() -> None:
+    assert Itr("aa").permutations().collect() == (("a", "a"), ("a", "a"))
+    assert Itr("abc").permutations(0).collect() == ((),)
+    assert Itr("ab").permutations(3).collect() == ()
+    assert Itr("").permutations().collect() == ((),)
+    with pytest.raises(ValueError):
+        Itr("abc").permutations(-1)
 
 
 def test_inspect() -> None:

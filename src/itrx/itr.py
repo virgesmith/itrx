@@ -184,6 +184,36 @@ class Itr[T](Iterator[T]):
         """
         return container(self._it)
 
+    @overload
+    def combinations(self, n: Literal[2]) -> "Itr[tuple[T, T]]": ...
+    @overload
+    def combinations(self, n: int) -> "Itr[tuple[T, ...]]": ...
+
+    def combinations(self, n: int) -> "Itr[tuple[T, ...]]":
+        """Yield every selection of `n` items from the iterator, in input order (like `itertools.combinations`).
+
+        Items are distinguished by position, not value, so repeated values give repeated combinations. Each tuple keeps
+        the input order, so `combinations(2)` gives each unordered pair once, where `product` would give it twice. The
+        whole input is read and stored before the first combination is yielded, so do not use it on an infinite
+        iterator.
+
+        Args:
+            n (int): The number of items in each combination. Must not be negative.
+
+        Returns:
+            Itr[tuple[T, ...]]: An iterator over the combinations, in lexicographic order of input position.
+
+        Raises:
+            ValueError: If `n` is negative.
+
+        Example:
+            >>> Itr("abcd").combinations(2).collect()
+            (('a', 'b'), ('a', 'c'), ('a', 'd'), ('b', 'c'), ('b', 'd'), ('c', 'd'))
+            >>> Itr(range(5)).combinations(3).count()
+            10
+        """
+        return Itr(itertools.combinations(self._it, n))
+
     def compress(self, selectors: Iterable[object]) -> "Itr[T]":
         """Yield only the items whose corresponding selector is truthy (like `itertools.compress`).
 
@@ -412,17 +442,25 @@ class Itr[T](Iterator[T]):
         """
         return Itr(itertools.chain.from_iterable(map(mapper, self._it)))
 
-    def flatten[U](self) -> "Itr[U]":
+    @overload
+    def flatten[U](self: "Iterable[Iterable[U]]") -> "Itr[U]": ...
+    @overload
+    def flatten(self) -> "Itr[Any]": ...
+
+    def flatten(self) -> "Itr[Any]":
         """Flatten one level of nesting in the iterator. Each item must itself be iterable.
 
+        The element type is kept whenever the items are typed as iterables: flattening an `Itr[list[int]]` gives an
+        `Itr[int]`. Other item types give an `Itr[Any]`.
+
         Returns:
-            Itr[U]: An iterator over the flattened items.
+            Itr: An iterator over the flattened items.
 
         Example:
             >>> Itr([[1, 2], (3,), "ab"]).flatten().collect()
             (1, 2, 3, 'a', 'b')
         """
-        return Itr(itertools.chain.from_iterable(cast("Iterable[Iterable[U]]", self._it)))
+        return Itr(itertools.chain.from_iterable(cast("Iterable[Iterable[Any]]", self._it)))
 
     def fold[U](self, init: U, func: Callable[[U, T], U]) -> U:
         """Reduce the iterator to a single value using a function and an initial value.
@@ -1007,6 +1045,34 @@ class Itr[T](Iterator[T]):
             return self.copy().next()
         except StopIteration:
             raise ValueError("peek() on an exhausted iterator") from None
+
+    @overload
+    def permutations(self, n: Literal[2]) -> "Itr[tuple[T, T]]": ...
+    @overload
+    def permutations(self, n: int | None = None) -> "Itr[tuple[T, ...]]": ...
+
+    def permutations(self, n: int | None = None) -> "Itr[tuple[T, ...]]":
+        """Yield every ordered arrangement of `n` items drawn from the iterator (like `itertools.permutations`).
+
+        Items are distinguished by position, not value, so repeated values give repeated permutations. The whole input
+        is read and stored before the first permutation is yielded, so do not use it on an infinite iterator.
+
+        Args:
+            n (int | None): The length of each permutation. Defaults to the length of the input. Must not be negative.
+
+        Returns:
+            Itr[tuple[T, ...]]: An iterator over the permutations, in lexicographic order of input position.
+
+        Raises:
+            ValueError: If `n` is negative.
+
+        Example:
+            >>> Itr("abc").permutations(2).collect()
+            (('a', 'b'), ('a', 'c'), ('b', 'a'), ('b', 'c'), ('c', 'a'), ('c', 'b'))
+            >>> Itr([1, 2, 3]).permutations().map(sum).collect(set)
+            {6}
+        """
+        return Itr(itertools.permutations(self._it, n))
 
     @overload
     def pick[U, V](self: "Itr[tuple[U, V]]", index: Literal[0, -2], /) -> "Itr[U]": ...
