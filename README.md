@@ -21,7 +21,7 @@ Heavily inspired by Rust's [Iterator trait](https://doc.rust-lang.org/std/iter/t
 ## Installation
 
 ```sh
-pip install itrx
+uv add itrx  # or pip install itrx
 ```
 
 > **Using an AI coding agent?** `itrx` ships an installable [agent skill](#agent-skill) — run
