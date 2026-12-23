@@ -15,3 +15,6 @@ coverage.info
 htmlcov/
 .claude
 .agents
+
+# kept locally, not in source control
+relnotes.md
