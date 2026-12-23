@@ -1,6 +1,7 @@
 import itertools
 from collections import defaultdict
 from operator import mul
+from typing import Any, assert_type
 
 import pytest
 
@@ -44,6 +45,18 @@ def test_filter() -> None:
 def test_flatten() -> None:
     it = Itr([[1, 2], [3], [], [4, 5]])
     assert it.flatten().collect() == (1, 2, 3, 4, 5)
+
+
+def test_flatten_types() -> None:
+    assert_type(Itr([[1, 2], [3]]).flatten(), Itr[int])
+    assert_type(Itr([(1, "a")]).flatten(), Itr[int | str])
+    assert_type(Itr(["ab", "c"]).flatten(), Itr[str])
+    assert_type(Itr([{1: "a"}]).flatten(), Itr[int])
+    assert_type(Itr([{1, 2}]).flatten(), Itr[int])
+    assert_type(Itr([range(3)]).flatten(), Itr[int])
+    assert_type(Itr([Itr("ab")]).flatten(), Itr[str])
+    assert_type(Itr("abc").combinations(2).flatten(), Itr[str])
+    assert_type(Itr([1, 2]).flatten(), Itr[Any])
 
 
 def test_flat_map() -> None:
@@ -180,6 +193,30 @@ def test_starmap_raises_on_wrong_arity() -> None:
     it = Itr([(1, 2, 3)])
     with pytest.raises(TypeError):
         it.starmap(lambda x, y: x + y).collect()
+
+
+def test_starfilter_basic() -> None:
+    it = Itr([(1, 2), (4, 3), (5, 6), (7, 7)]).starfilter(lambda x, y: x < y)
+    assert it.collect() == ((1, 2), (5, 6))
+
+
+def test_starfilter_empty() -> None:
+    assert Itr([]).starfilter(lambda *_: True).collect() == ()
+
+
+def test_starfilter_variable_arity() -> None:
+    it = Itr([(1,), (1, 2, 3), "ab"]).starfilter(lambda *args: len(args) > 1)
+    assert it.collect() == ((1, 2, 3), "ab")
+
+
+def test_starfilter_is_lazy() -> None:
+    it = Itr(itertools.count()).map(lambda i: (i, i % 3)).starfilter(lambda _, r: r == 0)
+    assert it.take(3).collect() == ((0, 0), (3, 0), (6, 0))
+
+
+def test_starfilter_raises_on_wrong_arity() -> None:
+    with pytest.raises(TypeError):
+        Itr([(1, 2, 3)]).starfilter(lambda x, y: x < y).collect()
 
 
 def test_groupby() -> None:
