@@ -75,9 +75,8 @@ when the next item is requested:
 ## Lazy vs eager — the single most important distinction
 
 **Lazy** (return a new `Itr` and consume nothing until pulled, so they are safe on infinite
-sources — with the exception of `product`, which materialises `other` up front like
-`itertools.product` does, and `combinations` and `permutations`, which read the whole input before
-yielding the first item):
+sources — except that, on the first pull, `product` stores all of `other`, and `combinations` and
+`permutations` store the whole input):
 
 `accumulate`, `batched`, `chain`, `chunk_by`, `combinations`, `compress`, `copy`, `cycle`, `dedup`,
 `dedup_with_count`, `enumerate`, `filter`, `filter_map`, `flat_map`, `flatten`, `inspect`,
