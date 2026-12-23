@@ -245,7 +245,7 @@ Yield every selection of `n` items from the iterator, in input order (like `iter
 
 Items are distinguished by position, not value, so repeated values give repeated combinations. Each tuple keeps
 the input order, so `combinations(2)` gives each unordered pair once, where `product` would give it twice. The
-whole input is read and stored before the first combination is yielded, so do not use it on an infinite
+whole input is read and stored when the first combination is requested, so do not use it on an infinite
 iterator.
 
 **Args:**\
@@ -1202,7 +1202,7 @@ permutations(self, n: int | None = None) -> Itr[tuple[T, ...]]
 Yield every ordered arrangement of `n` items drawn from the iterator (like `itertools.permutations`).
 
 Items are distinguished by position, not value, so repeated values give repeated permutations. The whole input
-is read and stored before the first permutation is yielded, so do not use it on an infinite iterator.
+is read and stored when the first permutation is requested, so do not use it on an infinite iterator.
 
 **Args:**\
 n (int | None): The length of each permutation. Defaults to the length of the input. Must not be negative.
@@ -1316,6 +1316,9 @@ product(self, other: Iterable[U]) -> Itr[tuple[T, U]]
 
 Creates a new iterator over the cartesian product of self and the other iterator.
 
+Nothing is read until the first pair is requested. `other` is then read and stored in full, but self is read
+one item at a time, so self may be infinite as long as `other` is finite.
+
 **Args:**\
 other (Iterable[U]): Another iterable.
 
@@ -1327,6 +1330,8 @@ Itr[tuple[T, U]]: Iterator of 2-tuples with elements from each input iterator.
 ```python
 >>> Itr("ab").product([1, 2]).collect()
 (('a', 1), ('a', 2), ('b', 1), ('b', 2))
+>>> Itr.iterate(0, lambda x: x + 1).product("xy").take(3).collect()
+((0, 'x'), (0, 'y'), (1, 'x'))
 ```
 
 ### `reduce`

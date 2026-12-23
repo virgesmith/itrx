@@ -336,6 +336,25 @@ def test_permutations_edge_cases() -> None:
         Itr("abc").permutations(-1)
 
 
+def test_combinations_permutations_lazy() -> None:
+    pulled: list[int] = []
+    c = Itr(range(3)).inspect(pulled.append).combinations(2)
+    p = Itr(range(3)).inspect(pulled.append).permutations()
+    assert pulled == []
+    assert c.next() == (0, 1)
+    assert p.next() == (0, 1, 2)
+    assert pulled == [0, 1, 2, 0, 1, 2]
+
+
+def test_product_lazy() -> None:
+    pulled: list[int] = []
+    p = Itr(range(3)).inspect(pulled.append).product("ab")
+    assert pulled == []
+    assert p.take(3).collect() == ((0, "a"), (0, "b"), (1, "a"))
+    assert pulled == [0, 1]
+    assert Itr(itertools.count()).product(()).collect() == ()
+
+
 def test_inspect() -> None:
     total = 0
 

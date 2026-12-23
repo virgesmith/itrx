@@ -194,7 +194,7 @@ class Itr[T](Iterator[T]):
 
         Items are distinguished by position, not value, so repeated values give repeated combinations. Each tuple keeps
         the input order, so `combinations(2)` gives each unordered pair once, where `product` would give it twice. The
-        whole input is read and stored before the first combination is yielded, so do not use it on an infinite
+        whole input is read and stored when the first combination is requested, so do not use it on an infinite
         iterator.
 
         Args:
@@ -212,7 +212,13 @@ class Itr[T](Iterator[T]):
             >>> Itr(range(5)).combinations(3).count()
             10
         """
-        return Itr(itertools.combinations(self._it, n))
+        if n < 0:
+            raise ValueError(f"combinations requires n >= 0, got {n}")
+
+        def gen() -> Generator[tuple[T, ...]]:
+            yield from itertools.combinations(self._it, n)
+
+        return Itr(gen())
 
     def compress(self, selectors: Iterable[object]) -> "Itr[T]":
         """Yield only the items whose corresponding selector is truthy (like `itertools.compress`).
@@ -1055,7 +1061,7 @@ class Itr[T](Iterator[T]):
         """Yield every ordered arrangement of `n` items drawn from the iterator (like `itertools.permutations`).
 
         Items are distinguished by position, not value, so repeated values give repeated permutations. The whole input
-        is read and stored before the first permutation is yielded, so do not use it on an infinite iterator.
+        is read and stored when the first permutation is requested, so do not use it on an infinite iterator.
 
         Args:
             n (int | None): The length of each permutation. Defaults to the length of the input. Must not be negative.
@@ -1072,7 +1078,13 @@ class Itr[T](Iterator[T]):
             >>> Itr([1, 2, 3]).permutations().map(sum).collect(set)
             {6}
         """
-        return Itr(itertools.permutations(self._it, n))
+        if n is not None and n < 0:
+            raise ValueError(f"permutations requires n >= 0, got {n}")
+
+        def gen() -> Generator[tuple[T, ...]]:
+            yield from itertools.permutations(self._it, n)
+
+        return Itr(gen())
 
     @overload
     def pick[U, V](self: "Itr[tuple[U, V]]", index: Literal[0, -2], /) -> "Itr[U]": ...
@@ -1154,6 +1166,9 @@ class Itr[T](Iterator[T]):
     def product[U](self, other: Iterable[U]) -> "Itr[tuple[T, U]]":
         """Creates a new iterator over the cartesian product of self and the other iterator.
 
+        Nothing is read until the first pair is requested. `other` is then read and stored in full, but self is read
+        one item at a time, so self may be infinite as long as `other` is finite.
+
         Args:
             other (Iterable[U]): Another iterable.
 
@@ -1163,8 +1178,19 @@ class Itr[T](Iterator[T]):
         Example:
             >>> Itr("ab").product([1, 2]).collect()
             (('a', 1), ('a', 2), ('b', 1), ('b', 2))
+            >>> Itr.iterate(0, lambda x: x + 1).product("xy").take(3).collect()
+            ((0, 'x'), (0, 'y'), (1, 'x'))
         """
-        return Itr(itertools.product(self._it, other))
+
+        def gen() -> Generator[tuple[T, U]]:
+            pool = tuple(other)
+            # with nothing to pair with, stop rather than read an infinite self forever
+            if pool:
+                for item in self._it:
+                    for x in pool:
+                        yield item, x
+
+        return Itr(gen())
 
     def reduce(self, func: Callable[[T, T], T]) -> T:
         """Reduce the iterator to a single value using a function, taking the first item as the initial value.
